@@ -265,6 +265,9 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 </style>
 <main id="v-archiv" class="wrap" hidden style="padding-bottom:40px">
  <div class="card"><h2>Gespeicherte Kontrollen</h2><div id="archiv" style="margin-top:10px"><p class="small">Lade …</p></div></div>
+ <div class="card" id="odCard" style="margin-top:16px"><h2>Abgleich über OneDrive</h2><p class="small" id="odStat" style="margin:4px 0 12px">Nicht verbunden.</p>
+  <p class="small" style="margin:0 0 12px">Mit „Speichern“ abgelegte Kontrollen und deine Prüfpunkte liegen dann in OneDrive unter Kontroll_App/06_Daten und erscheinen auf allen angemeldeten Geräten im Archiv.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="odLogin">Mit Microsoft anmelden</button><button id="odSync" hidden>Jetzt abgleichen</button><button class="ghost" id="odOut" hidden>Abmelden</button></div></div>
  <div class="card" style="margin-top:16px"><h2>Datensicherung</h2><p class="small" style="margin:4px 0 12px">Sichert Formular, Archiv und Prüfpunkte als Datei. Damit kannst du Daten auf ein anderes Gerät übertragen oder wiederherstellen.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="bBackup">Daten sichern</button><label class="btnlike" for="fRestore">Daten wiederherstellen</label><input id="fRestore" type="file" accept="application/json,.json" hidden></div></div>
 </main>
@@ -465,14 +468,14 @@ const hasData=d=>!!d&&(FL(d).some(([f])=>Object.values(f.res).some(r=>r&&(r.s||r
 let dT=null;
 function saveDraft(){LS.set('draft',draft);clearTimeout(dT);if(mode!=='db')return;dT=setTimeout(()=>db.doc(base+'/entwurf').set(clone(draft)).catch(()=>setSync('Speichern fehlgeschlagen – lokal gesichert')),1500)}
 let tT=null;
-function saveTpl(delMod,delType){LS.set('tpl',mods);LS.set('types',types);if(mode!=='db')return;
+function saveTpl(delMod,delType){LS.set('tpl',mods);LS.set('types',types);if(mode!=='db'){LS.set('tplStand',Date.now());if(window.odQueueTpl)odQueueTpl();return}
  if(delMod)db.doc(base+'/lists/tpl/'+delMod).delete().catch(()=>{});if(delType)db.doc(base+'/lists/typen/'+delType).delete().catch(()=>{});
  clearTimeout(tT);tT=setTimeout(()=>{mods.forEach((c,i)=>{c.order=i;db.doc(base+'/lists/tpl/'+c.id).set(clone(c)).catch(()=>{})});types.forEach((t,i)=>{t.order=i;db.doc(base+'/lists/typen/'+t.id).set(clone(t)).catch(()=>{})})},900)}
 function setSync(t){$('#sync').textContent=t}
 function upgradeMods(stored){if(stored)return;defMods().forEach(m=>{if(!mods.some(x=>x.id===m.id))mods.push(m)})}
 
 async function init(){
- const fb=()=>{if(mode!=='wait')return;mode='local';const lt=LS.get('types');mods=LS.get('tpl')||defMods();upgradeMods(!!lt);types=lt||defTypes();draft=norm(LS.get('draft'));arch=LS.get('arch')||[];setSync('Nur auf diesem Gerät gespeichert');route()};
+ const fb=()=>{if(mode!=='wait')return;mode='local';const lt=LS.get('types');mods=LS.get('tpl')||defMods();upgradeMods(!!lt);types=lt||defTypes();draft=norm(LS.get('draft'));arch=LS.get('arch')||[];setSync(MS.bereit()?'Abgleich über OneDrive':'Nur auf diesem Gerät gespeichert');route();if(MS.bereit())odSync(false)};
  const timer=setTimeout(fb,10000);
  try{
   const c=window.claude;if(!c||!c.use){clearTimeout(timer);fb();return}
@@ -631,7 +634,7 @@ document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=
 async function save(){
  if(!draft)return;if(!draft.id)draft.id=uid('k_');const rec=clone(draft);rec.ts=Date.now();
  if(mode==='db'){try{await db.doc(base+'/'+rec.id).set(rec);toast('Im Archiv gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}}
- else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);toast('Auf diesem Gerät gespeichert')}
+ else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);if(MS.bereit()){try{await odPutRec(rec);toast('Gespeichert und in OneDrive abgelegt')}catch(e){toast('Auf diesem Gerät gespeichert – OneDrive: '+e.message)}}else toast('Auf diesem Gerät gespeichert')}
  saveDraft();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -668,7 +671,8 @@ $('#bReset').onclick=async()=>{if(!(await ask('Grundliste wiederherstellen?','De
 async function loadArch(){
  if(mode==='db'){try{const s=await db.collection(base).get();arch=s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_')).sort((a,b)=>b.ts-a.ts)}catch(e){$('#archiv').innerHTML='<p class="small">Archiv konnte nicht geladen werden.</p>';return}}
  else arch=LS.get('arch')||[];
- arch=arch.map(norm);renderArch();
+ arch=arch.map(norm);renderArch();renderOd();
+ if(mode==='local'&&MS.bereit()&&!loadArch.busy){loadArch.busy=true;try{if(await odSync(false)){arch=(LS.get('arch')||[]).map(norm);if(location.hash==='#archiv')renderArch()}}finally{loadArch.busy=false}}
 }
 const fmtD=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):(d||'');
 function renderArch(){
@@ -680,7 +684,7 @@ $('#archiv').addEventListener('click',async e=>{const b=e.target.closest('button
  else if(b.hasAttribute('data-pdfa'))openOut(a);
  else if(b.hasAttribute('data-del')){if(!(await ask('Kontrolle löschen?',`Protokoll vom ${fmtD(a.kopf.datum)} (${a.kopf.objekt||'ohne Objekt'}) wird endgültig gelöscht.`,'Löschen')))return;
   if(mode==='db'){try{await db.doc(base+'/'+a.id).delete()}catch(err){toast('Löschen fehlgeschlagen');return}}
-  arch=arch.filter(x=>x!==a);if(mode!=='db')LS.set('arch',arch);if(draft&&draft.id===a.id){draft.id=null;saveDraft()}renderArch()}});
+  arch=arch.filter(x=>x!==a);if(mode!=='db'){LS.set('arch',arch);if(MS.bereit())odDel(a.id)}if(draft&&draft.id===a.id){draft.id=null;saveDraft()}renderArch()}});
 
 /* ---------- PDF ---------- */
 async function buildPdf(rec){
@@ -763,13 +767,85 @@ const OUT={
   if(canShare()){await navigator.share({files:[pdfFile()],title:sub,text:txt});return true}
   await dlFile(outPdf.fn,outPdf.blob);location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt+'\n\n(PDF bitte anhängen: '+outPdf.fn+')')}`;return true}};
 
+/* ---------- Microsoft-Anmeldung (wie AC Office, OAuth 2.0 mit PKCE) ---------- */
+const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'https://graph.microsoft.com/v1.0',SCOPE:'openid profile offline_access User.Read Files.ReadWrite',
+ ID:'61a90ad3-7b9b-40b5-bf0c-51f9b131cf86',K_TOKEN:'kp-ms-token',K_PKCE:'kp-ms-pkce',K_CODE:'kp-ms-code',
+ redirect:()=>location.origin+location.pathname,
+ ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}},
+ tok:()=>MS.ls(MS.K_TOKEN),bereit:()=>!inClaude&&location.protocol==='https:'&&!!MS.tok(),konto:()=>(MS.tok()||{}).konto||'',
+ b64url:buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+ zufall:n=>MS.b64url(crypto.getRandomValues(new Uint8Array(n))),
+ async authUrl(modus){const verifier=MS.zufall(48),state=modus+MS.zufall(12),challenge=MS.b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  MS.ls(MS.K_PKCE,{verifier,state,redirect:MS.redirect(),zurueck:location.hash});
+  return MS.AUTH+'authorize?'+new URLSearchParams({client_id:MS.ID,response_type:'code',redirect_uri:MS.redirect(),response_mode:'query',scope:MS.SCOPE,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'})},
+ async anmelden(){if(inClaude||location.protocol!=='https:'){toast('Die Anmeldung geht nur in der installierten App');return false}
+  const w=window.open('about:blank','kp-ms-login','width=520,height=680'),url=await MS.authUrl(w?'p':'r');if(!w){location.href=url;return false}
+  w.location.href=url;const c=await MS.warte(180000);try{w.close()}catch(e){}
+  if(!c){toast('Anmeldung abgebrochen oder abgelaufen');return false}if(c.fehler){toast('Microsoft: '+c.fehler);return false}return MS.einloesen(c.code,c.state)},
+ warte(ms){return new Promise(res=>{let fertig=false,bc=null;const ende=x=>{if(fertig)return;fertig=true;clearInterval(t);try{bc&&bc.close()}catch(e){}window.removeEventListener('storage',st);res(x)};
+  const pr=()=>{const c=MS.ls(MS.K_CODE);if(c&&c.state===(MS.ls(MS.K_PKCE)||{}).state){MS.ls(MS.K_CODE,null);ende(c)}};
+  try{bc=new BroadcastChannel('kp-ms');bc.onmessage=pr}catch(e){}const st=e=>{if(e.key===MS.K_CODE)pr()};window.addEventListener('storage',st);const t=setInterval(pr,700);setTimeout(()=>ende(null),ms)})},
+ async einloesen(code,state){const pk=MS.ls(MS.K_PKCE);if(!pk||pk.state!==state){toast('Anmeldung ungültig – bitte erneut anmelden');return false}MS.ls(MS.K_PKCE,null);
+  const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'authorization_code',code,redirect_uri:pk.redirect,code_verifier:pk.verifier,scope:MS.SCOPE})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token){toast('Anmeldung fehlgeschlagen: '+String(j.error_description||j.error||r.status).split('\r')[0].slice(0,160));return false}
+  MS.speichere(j);try{const me=await MS.api('GET','/me?$select=displayName,mail,userPrincipalName');const t=MS.tok();t.konto=me.mail||me.userPrincipalName||me.displayName||'';MS.ls(MS.K_TOKEN,t)}catch(e){}
+  toast('Mit Microsoft verbunden'+(MS.konto()?': '+MS.konto():''));setSync('Abgleich über OneDrive');odSync(true);return true},
+ speichere(j){const a=MS.tok()||{};MS.ls(MS.K_TOKEN,{access:j.access_token,exp:Date.now()+(j.expires_in-120)*1000,refresh:j.refresh_token||a.refresh,konto:a.konto||''})},
+ abmelden(){MS.ls(MS.K_TOKEN,null);setSync('Nur auf diesem Gerät gespeichert');renderOd();toast('Microsoft-Anmeldung auf diesem Gerät entfernt')},
+ async token(fragen){const t=MS.tok();if(!t)return null;if(t.access&&t.exp>Date.now())return t.access;
+  if(t.refresh){const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'refresh_token',refresh_token:t.refresh,scope:MS.SCOPE})}).catch(()=>null);
+   const j=r?await r.json().catch(()=>({})):{};if(r&&r.ok&&j.access_token){MS.speichere(j);return j.access_token}}
+  if(!fragen){odStatus('Anmeldung abgelaufen – bitte neu anmelden');return null}
+  if(!(await ask('Microsoft-Anmeldung','Die Anmeldung für den OneDrive-Abgleich ist abgelaufen (spätestens nach 24 Stunden). Ein Tipp genügt, meist ohne Passwort.','Anmelden'))||!(await MS.anmelden()))return null;
+  return(MS.tok()||{}).access||null},
+ async api(method,pfad,body,fragen=true){for(let v=0;v<3;v++){const tk=await MS.token(fragen);if(!tk)throw new Error('nicht angemeldet');
+  const r=await fetch(MS.GRAPH+pfad,{method,headers:Object.assign({Authorization:'Bearer '+tk},body!=null?{'Content-Type':'application/json'}:{}),body:body!=null?body:undefined});
+  if(r.status===401&&v===0){const t=MS.tok();if(t){t.exp=0;MS.ls(MS.K_TOKEN,t)}continue}
+  if(r.status===429||r.status===503){await new Promise(x=>setTimeout(x,1000*(+r.headers.get('Retry-After')||2)));continue}
+  if(r.status===204)return{};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||('Fehler '+r.status));e.status=r.status;throw e}return j}
+  throw new Error('OneDrive antwortet nicht')}};
+
+/* ---------- OneDrive-Abgleich ---------- */
+const OD='/me/drive/root:/Kontroll_App/06_Daten';
+const odPutRec=rec=>MS.api('PUT',`${OD}/Kontrollen/${encodeURIComponent(rec.id)}.json:/content`,JSON.stringify(rec));
+const odDel=id=>MS.api('DELETE',`${OD}/Kontrollen/${encodeURIComponent(id)}.json`).catch(()=>{});
+async function odJson(pfad,fragen){try{const m=await MS.api('GET',pfad,null,fragen);const r=await fetch(m['@microsoft.graph.downloadUrl']);return r.ok?await r.json():null}catch(e){if(e.status===404)return null;throw e}}
+let odT=null;window.odQueueTpl=()=>{if(!MS.bereit())return;clearTimeout(odT);odT=setTimeout(()=>odPushTpl().catch(()=>{}),1500)};
+const odPushTpl=()=>MS.api('PUT',`${OD}/pruefpunkte.json:/content`,JSON.stringify({stand:LS.get('tplStand')||Date.now(),mods,types}));
+function odStatus(t){const s=$('#odStat');if(s)s.textContent=t}
+function renderOd(){const on=MS.bereit();$('#odCard').hidden=inClaude;$('#odLogin').hidden=on;$('#odSync').hidden=$('#odOut').hidden=!on;odStatus(on?'Verbunden'+(MS.konto()?' als '+MS.konto():'')+(LS.get('odLast')?' · letzter Abgleich '+new Date(LS.get('odLast')).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):''):'Nicht verbunden.')}
+let odBusy=false;
+async function odSync(fragen){if(!MS.bereit()||odBusy)return false;odBusy=true;odStatus('Gleiche ab …');
+ try{
+  const rt=await odJson(`${OD}/pruefpunkte.json`,fragen),ls=LS.get('tplStand')||0;
+  if(rt&&Array.isArray(rt.mods)&&(rt.stand||0)>ls){mods=rt.mods;types=rt.types||types;LS.set('tpl',mods);LS.set('types',types);LS.set('tplStand',rt.stand);if(location.hash==='#pruefpunkte')renderEditor();if(location.hash==='#start'||!location.hash)renderStart()}
+  else if(!rt||ls>(rt.stand||0)){if(!LS.get('tplStand'))LS.set('tplStand',Date.now());await odPushTpl()}
+  let items=[];try{const j=await MS.api('GET',`${OD}/Kontrollen:/children?$top=500`,null,fragen);items=j.value||[]}catch(e){if(e.status!==404)throw e}
+  const cache=LS.get('odcache')||{},seen=new Set();let loc=LS.get('arch')||[];
+  for(const it of items){if(!/\.json$/i.test(it.name))continue;const id=it.name.slice(0,-5);seen.add(id);const lm=it.lastModifiedDateTime;
+   if(cache[id]===lm&&loc.some(a=>a.id===id))continue;const r=await fetch(it['@microsoft.graph.downloadUrl']);if(!r.ok)continue;const rec=await r.json().catch(()=>null);if(!rec||!rec.id)continue;
+   const i=loc.findIndex(a=>a.id===rec.id);if(i<0)loc.push(rec);else if((rec.ts||0)>=(loc[i].ts||0))loc[i]=rec;cache[id]=lm}
+  loc=loc.filter(a=>!(cache[a.id]&&!seen.has(a.id)));Object.keys(cache).forEach(k=>{if(!seen.has(k))delete cache[k]});
+  for(const a of loc)if(!seen.has(a.id)){try{await odPutRec(a)}catch(e){}}
+  loc.sort((a,b)=>(b.ts||0)-(a.ts||0));LS.set('arch',loc);LS.set('odcache',cache);LS.set('odLast',Date.now());renderOd();return true}
+ catch(e){odStatus('Abgleich fehlgeschlagen: '+e.message);return false}finally{odBusy=false}}
+$('#odLogin').onclick=()=>MS.anmelden();
+$('#odSync').onclick=async()=>{if(await odSync(true)){arch=(LS.get('arch')||[]).map(norm);renderArch();toast('Abgleich abgeschlossen')}};
+$('#odOut').onclick=()=>MS.abmelden();
+let msPopup=false;
+(()=>{const p=new URLSearchParams(location.search),state=p.get('state');if(!state||!(p.get('code')||p.get('error')))return;
+ const info={code:p.get('code'),state,fehler:p.get('error')?(p.get('error_description')||p.get('error')).split('\r')[0]:''};const pk=MS.ls(MS.K_PKCE)||{};
+ history.replaceState(null,'',location.pathname+(pk.zurueck||'#archiv'));
+ if(state[0]==='p'){MS.ls(MS.K_CODE,info);try{new BroadcastChannel('kp-ms').postMessage('code')}catch(e){}msPopup=true;document.body.innerHTML='<div style="font:16px system-ui;padding:40px;text-align:center">✓ Anmeldung übernommen.<br><br>Dieses Fenster kann geschlossen werden.</div>';setTimeout(()=>{try{window.close()}catch(e){}},400);return}
+ setTimeout(()=>info.fehler?toast('Microsoft: '+info.fehler):MS.einloesen(info.code,info.state),300)})();
+
 /* ---------- Ansichten ---------- */
 const V=['start','kontrolle','pruefpunkte','archiv'];
 function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft)v='start';
  V.forEach(k=>{$('#v-'+k).hidden=k!==v;if(k===v)$('#t-'+k).setAttribute('aria-current','page');else $('#t-'+k).removeAttribute('aria-current')});
  if(mode==='wait'){if(v==='start')renderStart();return}
  if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
-window.addEventListener('hashchange',route);route();init();
+if(!msPopup){window.addEventListener('hashchange',route);route();init();renderOd()}
 }
 </script>
 </body>
