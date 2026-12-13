@@ -732,7 +732,7 @@ $('#bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- PDF-Ausgabe ---------- */
-const inClaude=/claude/.test(location.hostname),mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const inClaude=/claude/.test(location.hostname),UA=navigator.userAgent,pcPrint=/Windows/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints===0);
 const OUTL={print:'Drucken',save:'Als PDF speichern',mail:'Per E-Mail senden'};
 async function makePdf(rec){const r=await buildPdf(rec);if(r&&await dlFile(r.fn,r.blob))toast('PDF gespeichert')}
 let outRec=null,outPdf=null,outQ=[],outDone={};
@@ -753,7 +753,7 @@ const pdfFile=()=>new File([outPdf.blob],outPdf.fn,{type:'application/pdf'});
 const canShare=()=>!!(navigator.canShare&&navigator.canShare({files:[pdfFile()]}));
 const OUT={
  async print(){if(inClaude)return'nur in der installierten App';
-  if(mobile){if(!canShare())return'nicht möglich';await navigator.share({files:[pdfFile()],title:outPdf.fn});return true}
+  if(!pcPrint){if(!canShare())return'Teilen nicht möglich';await navigator.share({files:[pdfFile()],title:outPdf.fn});return true}
   const u=URL.createObjectURL(outPdf.blob),f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';f.src=u;document.body.appendChild(f);
   await new Promise(res=>{f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(u,'_blank')}res()},400)}});setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},60000);return true},
  async save(){if(window.showSaveFilePicker&&!inClaude){const fh=await window.showSaveFilePicker({suggestedName:outPdf.fn,types:[{description:'PDF-Dokument',accept:{'application/pdf':['.pdf']}}]});const w=await fh.createWritable();await w.write(outPdf.blob);await w.close();return true}
