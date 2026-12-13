@@ -95,6 +95,9 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 </style>
 <main id="v-start" class="wrap" hidden style="padding-bottom:40px">
  <div id="fristen"></div>
+ <style>.qrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 20px}.qb{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.qb:hover{outline:1.5px solid var(--acc)}.qb i{width:46px;height:46px;border-radius:14px;background:var(--accs);display:grid;place-items:center;flex:none}.qb b{display:block;font-size:18px}.qb span{font-size:14px;color:var(--mut)}@media(max-width:480px){.qb i{display:none}}</style>
+ <div class="qrow"><a class="card qb" href="#kunden"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></i><span><b>Kunden</b><span id="qK">0 angelegt</span></span></a>
+ <a class="card qb" href="#objekte"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/></svg></i><span><b>Objekte</b><span id="qO">0 angelegt</span></span></a></div>
  <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führst du durch?</h2><p>Wähle den passenden Vordruck. Weitere Formulare hängst du am Ende des Formulars an.</p></div>
  <div class="card resume" id="resume" hidden><span><b id="resumeH">Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
  <div class="types" id="types"></div>
@@ -285,6 +288,31 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 .arch .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:640px){.astack thead{display:none}.astack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.astack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.astack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.arch .act{justify-content:flex-start}}
 </style>
+<style>
+.sdlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.sd{display:flex;flex-direction:column;gap:8px}
+.sd h3{font-size:18px}.sd .sub{font-size:14px;color:var(--mut);margin-top:-4px}
+.sd .ln{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.sd .ln a{color:var(--acc);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.sd .ln small{color:var(--mut);min-width:84px;font-size:13px;padding-top:2px}
+.sd .act{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.sd .act button{min-height:38px;font-size:14px}
+.sdh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--accs);color:var(--acc)}
+</style>
+<main id="v-kunden" class="wrap" hidden style="padding-bottom:40px">
+ <div class="card sdh"><div><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><h2 style="margin-top:4px">Kunden</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="kSuche" type="search" placeholder="Suchen" style="width:200px"><button class="pri" data-neu="kunden">+ Kunde anlegen</button></div></div>
+ <div class="sdlist" id="kList"></div>
+</main>
+<main id="v-objekte" class="wrap" hidden style="padding-bottom:40px">
+ <div class="card sdh"><div><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><h2 style="margin-top:4px">Objekte</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oSuche" type="search" placeholder="Suchen" style="width:200px"><button class="pri" data-neu="objekte">+ Objekt anlegen</button></div></div>
+ <div class="sdlist" id="oList"></div>
+</main>
+<div class="modal" id="mStamm" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mStT" style="width:min(100%,560px)">
+ <h2 id="mStT"></h2><form id="stForm" style="display:grid;gap:12px;margin-top:12px"></form>
+ <datalist id="artListe"><option>Industrieobjekt / Werkschutz</option><option>Bürogebäude</option><option>Wohnanlage</option><option>Baustelle</option><option>Unterkunft</option><option>Einzelhandel</option><option>ÖPNV</option><option>Veranstaltung</option><option>Krankenhaus / Pflege</option><option>Sonstiges</option></datalist>
+ <div class="btns"><button id="stNo">Abbrechen</button><button class="pri" id="stOk">Speichern</button></div>
+</div></div>
 <main id="v-archiv" class="wrap" hidden style="padding-bottom:40px">
  <div class="card"><h2>Gespeicherte Kontrollen</h2><div id="archiv" style="margin-top:10px"><p class="small">Lade …</p></div></div>
  <div class="card" id="odCard" style="margin-top:16px"><h2>Abgleich über OneDrive</h2><p class="small" id="odStat" style="margin:4px 0 12px">Nicht verbunden.</p>
@@ -469,10 +497,11 @@ const DT=[
 ['t4','Materialprüfung','Dienstbuch, Dienstvorschriften, Aushänge, QM und Datenschutz.',['c4','c5'],false],
 ['t5','Sonstige Kontrollen','Freie Kontrolle: Module nach Bedarf zuschalten oder eigene Prüfpunkte anlegen.',[],false]];
 const defTypes=()=>DT.map((t,i)=>({id:t[0],name:t[1],desc:t[2],mods:t[3],pers:t[4],order:i}));
-const KOPF=[['datum','Datum','date'],['von','Beginn','time'],['bis','Ende','time'],['objekt','Objekt / Standort'],['auftraggeber','Auftraggeber'],['dienstleister','Sicherheitsdienstleister'],['person','Kontrollierte Person(en)','',1],['pid','Personal- / Bewacher-ID','',1],['posten','Posten / Dienstart','',1],['kontrolleur','Kontrolleur'],['anlass','Anlass','sel']];
+const KOPF=[['datum','Datum','date'],['von','Beginn','time'],['bis','Ende','time'],['objekt','Objekt / Standort','obj'],['adresse','Objektadresse'],['auftraggeber','Auftraggeber','kunde'],['ansprech','Ansprechpartner (Objektleiter)'],['vertreter','Vertreter (falls abweichend)'],['dienstleister','Sicherheitsdienstleister'],['person','Kontrollierte Person(en)','',1],['pid','Personal- / Bewacher-ID','',1],['posten','Posten / Dienstart','',1],['kontrolleur','Kontrolleur'],['anlass','Anlass','sel']];
 const ANL=['Routinekontrolle','Anlasskontrolle','Nachkontrolle','Unangekündigt'];
 
 /* ---------- Zustand ---------- */
+let stamm={kunden:[],objekte:[]};
 let mods=defMods(),types=defTypes(),draft=null,mode='wait',db=null,base='',arch=[];
 const closed=new Set();
 const TY=id=>types.find(t=>t.id===id);
@@ -497,14 +526,15 @@ function setSync(t){$('#sync').textContent=t}
 function upgradeMods(stored){if(stored)return;defMods().forEach(m=>{if(!mods.some(x=>x.id===m.id))mods.push(m)})}
 
 async function init(){
- const fb=()=>{if(mode!=='wait')return;mode='local';const lt=LS.get('types');mods=LS.get('tpl')||defMods();upgradeMods(!!lt);types=lt||defTypes();draft=norm(LS.get('draft'));arch=LS.get('arch')||[];setSync(MS.bereit()?'Abgleich über OneDrive':'Nur auf diesem Gerät gespeichert');route();if(MS.bereit())odSync(false)};
+ const fb=()=>{if(mode!=='wait')return;mode='local';stamm=LS.get('stamm')||stamm;const lt=LS.get('types');mods=LS.get('tpl')||defMods();upgradeMods(!!lt);types=lt||defTypes();draft=norm(LS.get('draft'));arch=LS.get('arch')||[];setSync(MS.bereit()?'Abgleich über OneDrive':'Nur auf diesem Gerät gespeichert');route();if(MS.bereit())odSync(false)};
  const timer=setTimeout(fb,10000);
  try{
   const c=window.claude;if(!c||!c.use){clearTimeout(timer);fb();return}
   const d=await c.use('db'),u=await c.use('user');
   if(!d||!u||mode!=='wait'){clearTimeout(timer);fb();return}
   const id=await u.id();base='data/users/'+id;db=d;
-  const [ms,ts,ds]=await Promise.all([db.collection(base+'/lists/tpl').get(),db.collection(base+'/lists/typen').get(),db.doc(base+'/entwurf').get()]);
+  const [ms,ts,ds,ss]=await Promise.all([db.collection(base+'/lists/tpl').get(),db.collection(base+'/lists/typen').get(),db.doc(base+'/entwurf').get(),db.doc(base+'/lists/stamm/daten').get()]);
+  if(ss.exists){const sd=ss.data();stamm={kunden:[...(sd.kunden||[])],objekte:[...(sd.objekte||[])]}}
   clearTimeout(timer);if(mode!=='wait')return;mode='db';
   if(ms.docs.length)mods=ms.docs.map(x=>({...x.data()})).sort((a,b)=>a.order-b.order);
   upgradeMods(ts.docs.length>0);
@@ -531,7 +561,7 @@ function renderScore(){const st=status(draft);$$('[data-done]').forEach(c=>{c.ch
  $('#mq').textContent=q;$('#mu').textContent=s.u;$('#mc').textContent=`${s.done} von ${s.all} bewertet · n.i.O.: ${s.b}`;$('#mp').style.width=w;$('#bq').textContent=q;renderToc()}
 
 /* ---------- Start ---------- */
-function renderStart(){renderFristen();
+function renderStart(){renderFristen();$('#qK').textContent=stamm.kunden.length+' angelegt';$('#qO').textContent=stamm.objekte.length+' angelegt';
  $('#types').innerHTML=types.map((t,i)=>`<button class="type" data-type="${esc(t.id)}"><span class="no"><i>${i+1}</i>Vordruck ${i+1}</span><b>${esc(t.name)}</b><span class="d">${esc(t.desc)}</span><span class="m">${t.mods.map(id=>mods.find(m=>m.id===id)).filter(Boolean).map(m=>`<span>${esc(m.name)}</span>`).join('')||'<span>Eigene Prüfpunkte</span>'}</span></button>`).join('');
  const on=hasData(draft),st=on?status(draft).k:'open',fe=st==='done',na=st==='nach';$('#resume').hidden=!on;$('#resume').classList.toggle('fertig',fe);$('#resume').classList.toggle('nach',na);$('#resumeH').textContent=fe?'✓ Zuletzt abgeschlossen':na?statusText(draft):'Offenes Formular';$('#bResume').textContent=fe||na?'Ansehen':'Weiter ausfüllen';$('#bResume').className=fe||na?'':'pri';if(on)$('#resumeT').textContent=`${draft.forms[0].name}${draft.kopf.objekt?' · '+draft.kopf.objekt:''}`;
 }
@@ -558,7 +588,7 @@ function renderKontrolle(){
  if(!draft){location.hash='start';return}
  const pers=FL(draft).some(([f])=>f.pers);
  $('#mainType').innerHTML=types.map(t=>`<option value="${esc(t.id)}"${t.id===draft.forms[0].type?' selected':''}>${esc(t.name)}</option>`).join('')+(TY(draft.forms[0].type)?'':`<option selected value="">${esc(draft.forms[0].name)}</option>`);
- $('#kopf').innerHTML=KOPF.filter(k=>!k[3]||pers).map(([k,l,t])=>`<div><label for="k-${k}">${l}</label>${t==='sel'?`<select id="k-${k}" data-k="${k}">${ANL.map(a=>`<option${draft.kopf[k]===a?' selected':''}>${a}</option>`).join('')}</select>`:`<input id="k-${k}" data-k="${k}" type="${t||'text'}" value="${esc(draft.kopf[k])}">`}</div>`).join('');
+ $('#kopf').innerHTML=KOPF.filter(k=>!k[3]||pers).map(([k,l,t])=>`<div><label for="k-${k}">${l}</label>${kopfFeld(k,t)}</div>`).join('');
  $('#f-name').value=draft.firma.name||'';$('#f-img').hidden=$('#f-del').hidden=!draft.firma.logo;if(draft.firma.logo)$('#f-img').src=draft.firma.logo;
  const modHtml=(f,fi,key,name,pts,x)=>{const s={...cnt(f,pts),all:pts.length};return`<details class="card mod" id="m-${fi}-${key}" data-key="${fi}-${key}"${closed.has(fi+'-'+key)?'':' open'}><summary><h3>${esc(name)}</h3><span class="cnt" data-cnt>${s.all-s.o}/${s.all}</span>${prog(s)}</summary><div class="mbody">${pts.length?`<div class="mtools"><button class="ghost" data-allio="${esc(key)}">Offene als i.O.</button></div>`:''}${pts.map(p=>ptHtml(f,p,x)).join('')}${x?`<button data-xadd style="margin-top:10px">+ Eigener Prüfpunkt</button>`:''}</div></details>`};
  const formHtml=(f,fi)=>{const s=fin(scoreF(f));return`<div class="stack" data-f="${fi}"><div class="fhead" id="f-${fi}"><div><div class="tag">${fi?'Anlage '+fi:'Hauptformular'}</div><h2>${esc(f.name)}</h2></div><span class="pc" data-fpc>${s.done} von ${s.all} bewertet${s.q==null?'':' · '+s.q+' %'}</span></div>
@@ -574,6 +604,13 @@ function renderKontrolle(){
  $('#m-text').value=draft.mass.text||'';$('#m-frist').value=draft.mass.frist||'';$('#m-wer').value=draft.mass.wer||'';
  pads.sigK.draw();pads.sigP.draw();renderScore();checkUpd();
 }
+function kopfFeld(k,t){const v=draft.kopf[k];
+ if(t==='sel')return`<select id="k-${k}" data-k="${k}">${ANL.map(a=>`<option${v===a?' selected':''}>${a}</option>`).join('')}</select>`;
+ if(t==='obj'||t==='kunde'){const list=t==='obj'?stamm.objekte:stamm.kunden,idk=t==='obj'?'objektId':'kundeId',frei=draft.kopf[t==='obj'?'_fo':'_fk'];
+  if(list.length&&!frei){const id=draft.kopf[idk],nm=x=>t==='obj'?x.name:x.firma;const known=list.some(x=>x.id===id);
+   return`<select id="k-${k}" data-sel="${t}"><option value="">– bitte wählen –</option>${list.slice().sort((a,b)=>nm(a).localeCompare(nm(b))).map(x=>`<option value="${esc(x.id)}"${x.id===id?' selected':''}>${esc(nm(x))}</option>`).join('')}${v&&!known?`<option value="__alt" selected>${esc(v)} (Freitext)</option>`:''}<option value="__frei">✎ Freitext eingeben …</option></select>`}
+  return`<input id="k-${k}" data-k="${k}" value="${esc(v)}" placeholder="${list.length?'':(t==='obj'?'Objekte auf der Startseite anlegen':'Kunden auf der Startseite anlegen')}">${list.length?`<button class="ghost" data-liste="${t}" style="min-height:32px;padding:0;font-size:14px">aus Liste wählen</button>`:''}`}
+ return`<input id="k-${k}" data-k="${k}" type="${t||'text'}" value="${esc(v)}">`}
 function ptHtml(f,p,x){const r=f.res[p.id]||{};return`<div class="pt${r.s==='nio'?' nio':''}${r.b?' hasb':''}" data-p="${esc(p.id)}"><div>${x?`<div class="xt"><input aria-label="Eigener Prüfpunkt" placeholder="Prüfpunkt beschreiben" data-x value="${esc(p.t)}"><button data-xdel aria-label="Prüfpunkt entfernen">✕</button></div>`:`<div class="t">${esc(p.t)}</div>${p.r?`<div class="r">${esc(p.r)}</div>`:''}`}</div><div class="st" role="group" aria-label="Bewertung">${[['io','i.O.'],['nio','n.i.O.'],['nz','n.z.']].map(([s,l])=>`<button data-s="${s}" aria-pressed="${r.s===s}">${l}</button>`).join('')}</div><div class="more"><button data-showb>${r.b?'Bemerkung':'+ Bemerkung'}</button><button data-pen>✎ Mit Stift</button></div><div class="bm"><input aria-label="Bemerkung" placeholder="Bemerkung eingeben" data-b value="${esc(r.b)}"></div>${r.h&&r.h.length?'<canvas class="thumb" data-thumb width="600" height="200" aria-label="Handschriftliche Bemerkung, antippen zum Bearbeiten"></canvas>':''}</div>`}
 function refreshCounts(fi,det){const f=draft.forms[fi];if(det){const key=det.dataset.key.split('-').slice(1).join('-'),pts=key==='x'?f.extra:(f.cats.find(c=>c.id===key)||{pts:[]}).pts,s=cnt(f,pts),all=pts.length;det.querySelector('[data-cnt]').textContent=(all-s.o)+'/'+all;det.querySelector('summary .prog i').style.width=(all?(all-s.o)/all*100:0)+'%'}
  const s=fin(scoreF(f)),el=document.querySelector(`[data-f="${fi}"] [data-fpc]`);if(el)el.textContent=`${s.done} von ${s.all} bewertet${s.q==null?'':' · '+s.q+' %'}`;renderScore()}
@@ -595,10 +632,15 @@ document.addEventListener('input',e=>{
  else if(t.hasAttribute('data-done')){draft.done=t.checked;renderScore();save()}
 });
 document.addEventListener('change',async e=>{const t=e.target;if(!draft)return;
+ if(t.dataset.sel){const ob=t.dataset.sel==='obj',v=t.value;if(v==='__alt')return;if(v==='__frei'){draft.kopf[ob?'_fo':'_fk']=1;saveDraft();renderKontrolle();setTimeout(()=>$(ob?'#k-objekt':'#k-auftraggeber')?.focus(),50);return}
+  if(ob){const o=stamm.objekte.find(x=>x.id===v);draft.kopf.objektId=v||'';draft.kopf.objekt=o?o.name:'';if(o){draft.kopf.adresse=o.adresse||'';draft.kopf.ansprech=o.leiter||'';const k=stamm.kunden.find(x=>x.id===o.kunde);if(k){draft.kopf.kundeId=k.id;draft.kopf.auftraggeber=k.firma;delete draft.kopf._fk}}}
+  else{const k=stamm.kunden.find(x=>x.id===v);draft.kopf.kundeId=v||'';draft.kopf.auftraggeber=k?k.firma:''}
+  saveDraft();renderKontrolle();return}
  if(t.id==='mainType'){if(!t.value)return;const f=draft.forms[0];if(Object.keys(f.res).length&&!(await ask('Kontrollart wechseln?','Die Bewertungen im Hauptformular gehen dabei verloren.','Wechseln'))){renderKontrolle();return}draft.forms[0]=newForm(t.value);saveDraft();renderKontrolle()}
  else if(t.dataset.att){const i=+t.dataset.att,old=draft.forms[i];if(old&&Object.keys(old.res).length&&!(await ask('Anlage ersetzen?',`Die Bewertungen in Anlage ${i} gehen dabei verloren.`,'Ersetzen'))){renderKontrolle();return}draft.forms[i]=t.value?newForm(t.value):null;saveDraft();renderKontrolle();if(t.value)document.getElementById('f-'+i)?.scrollIntoView({behavior:'smooth'})}
  else if(t.id==='f-logo'&&t.files[0]){const img=new Image(),url=URL.createObjectURL(t.files[0]);img.onload=()=>{const s=Math.min(1,480/img.width,160/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);draft.firma.logo=c.toDataURL('image/jpeg',.9);draft.firma.lw=c.width;draft.firma.lh=c.height;URL.revokeObjectURL(url);t.value='';saveDraft();renderKontrolle();toast('Logo übernommen')};img.onerror=()=>toast('Bild konnte nicht gelesen werden');img.src=url}
 });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-liste]');if(!b||!draft)return;delete draft.kopf[b.dataset.liste==='obj'?'_fo':'_fk'];saveDraft();renderKontrolle()});
 $('#f-del').onclick=()=>{draft.firma.logo='';saveDraft();renderKontrolle()};
 $('#forms').addEventListener('click',e=>{
  if(e.target.matches('canvas[data-thumb]')){openPen(FI(e.target),e.target.closest('.pt').dataset.p);return}
@@ -753,7 +795,7 @@ async function buildPdf(rec){
 async function dlFile(name,blob){
  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});return true}}catch(err){toast(err&&err.code==='declined'?'Download abgebrochen':err&&err.code==='host_unavailable'?'Hier nicht möglich – bitte im Browser öffnen':'Datei konnte nicht gespeichert werden');return false}}
  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
-$('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:'Kontrollprotokoll',stand:new Date().toISOString(),draft,arch:mode==='db'?arch:(LS.get('arch')||[]),mods,types};
+$('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:'Kontrollprotokoll',stand:new Date().toISOString(),draft,arch:mode==='db'?arch:(LS.get('arch')||[]),mods,types,stamm};
  const fn=`Kontrollprotokoll_Sicherung_${today()}.json`,blob=new Blob([JSON.stringify(data)],{type:'application/json'});
  if(!inClaude&&!/Windows/i.test(navigator.userAgent)){const file=new File([blob],fn.replace(/\.json$/,'.txt'),{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Kontrollprotokoll-Sicherung'});toast('Sicherung übergeben')}catch(e){toast(e&&e.name==='AbortError'?'Abgebrochen':'Senden fehlgeschlagen: '+(e&&e.name||''))}return}}
@@ -762,7 +804,7 @@ $('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:
 $('#fRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(err){toast('Datei ist keine gültige Sicherung');return}
  if(!d||d.app!=='Kontrollprotokoll'){toast('Datei ist keine Sicherung dieser App');return}
  if(!(await ask('Sicherung wiederherstellen?',`Formular und Prüfpunkte werden durch die Sicherung ersetzt, ${(d.arch||[]).length} Kontrollen werden ins Archiv übernommen.`,'Wiederherstellen')))return;
- if(Array.isArray(d.mods)&&d.mods.length)mods=d.mods;if(Array.isArray(d.types)&&d.types.length)types=d.types;saveTpl();draft=d.draft?norm(d.draft):null;if(draft)saveDraft();
+ if(d.stamm&&Array.isArray(d.stamm.kunden)){stamm={kunden:d.stamm.kunden,objekte:d.stamm.objekte||[]};saveStamm()}if(Array.isArray(d.mods)&&d.mods.length)mods=d.mods;if(Array.isArray(d.types)&&d.types.length)types=d.types;saveTpl();draft=d.draft?norm(d.draft):null;if(draft)saveDraft();
  const list=(d.arch||[]).filter(a=>a&&String(a.id||'').startsWith('k_'));
  if(mode==='db'){for(const a of list){try{await db.doc(base+'/'+a.id).set(a)}catch(err){}}}else{const cur=(LS.get('arch')||[]).filter(a=>!list.some(x=>x.id===a.id));LS.set('arch',list.concat(cur))}
  toast('Sicherung wiederhergestellt');loadArch()};
@@ -852,6 +894,9 @@ function renderOd(){const on=MS.bereit();$('#odCard').hidden=inClaude;$('#odLogi
 let odBusy=false;
 async function odSync(fragen){if(!MS.bereit()||odBusy)return false;odBusy=true;odStatus('Gleiche ab …');
  try{
+  const rs=await odJson(`${OD}/stammdaten.json`,fragen),ss=LS.get('stammStand')||0;
+  if(rs&&(rs.stand||0)>ss){stamm={kunden:rs.kunden||[],objekte:rs.objekte||[]};LS.set('stamm',stamm);LS.set('stammStand',rs.stand);const hv=location.hash.slice(1);if(hv==='kunden'||hv==='objekte')renderStamm(hv)}
+  else if(ss&&(!rs||ss>(rs.stand||0)))await odPushStamm();
   const rt=await odJson(`${OD}/pruefpunkte.json`,fragen),ls=LS.get('tplStand')||0;
   if(rt&&Array.isArray(rt.mods)&&(rt.stand||0)>ls){mods=rt.mods;types=rt.types||types;LS.set('tpl',mods);LS.set('types',types);LS.set('tplStand',rt.stand);if(location.hash==='#pruefpunkte')renderEditor();if(location.hash==='#start'||!location.hash)renderStart()}
   else if(!rt||ls>(rt.stand||0)){if(!LS.get('tplStand'))LS.set('tplStand',Date.now());await odPushTpl()}
@@ -874,6 +919,36 @@ let msPopup=false;
  if(state[0]==='p'){MS.ls(MS.K_CODE,info);try{new BroadcastChannel('kp-ms').postMessage('code')}catch(e){}msPopup=true;document.body.innerHTML='<div style="font:16px system-ui;padding:40px;text-align:center">✓ Anmeldung übernommen.<br><br>Dieses Fenster kann geschlossen werden.</div>';setTimeout(()=>{try{window.close()}catch(e){}},400);return}
  setTimeout(()=>info.fehler?toast('Microsoft: '+info.fehler):MS.einloesen(info.code,info.state),300)})();
 
+/* ---------- Kunden und Objekte ---------- */
+const odPushStamm=()=>MS.api('PUT',`${OD}/stammdaten.json:/content`,JSON.stringify({stand:LS.get('stammStand')||Date.now(),...stamm}));
+let stT=null;
+function saveStamm(){LS.set('stamm',stamm);LS.set('stammStand',Date.now());if(mode==='db'){db.doc(base+'/lists/stamm/daten').set(clone(stamm)).catch(()=>toast('Speichern fehlgeschlagen'));return}
+ if(MS.bereit()){clearTimeout(stT);stT=setTimeout(()=>odPushStamm().catch(()=>{}),800)}}
+const SF={kunden:[['firma','Firma','',1],['ansprech','Ansprechpartner'],['tel','Telefon','tel'],['mail','E-Mail','email'],['adresse','Adresse','area']],
+ objekte:[['name','Objektbezeichnung','',1],['art','Art des Objekts','art'],['kunde','Kunde / Auftraggeber','kunde'],['adresse','Adresse','area'],['tel','Telefon','tel'],['leiter','Ansprechpartner (Objektleiter)']]};
+const telL=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,''))}">${esc(t)}</a>`:'';
+const mailL=m=>m?`<a href="mailto:${esc(m)}">${esc(m)}</a>`:'';
+const mapL=a=>a?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" target="_blank" rel="noopener">${esc(a).replace(/\n/g,', ')}</a>`:'';
+const ln=(l,v)=>v?`<div class="ln"><small>${l}</small><span>${v}</span></div>`:'';
+function renderStamm(v){const kd=v==='kunden',q=($(kd?'#kSuche':'#oSuche').value||'').toLowerCase(),list=stamm[v].filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).sort((a,b)=>(kd?a.firma:a.name).localeCompare(kd?b.firma:b.name));
+ $(kd?'#kList':'#oList').innerHTML=list.length?list.map(x=>{if(kd){const n=stamm.objekte.filter(o=>o.kunde===x.id).length;return`<div class="card sd" data-sid="${esc(x.id)}"><h3>${esc(x.firma)}</h3>${x.ansprech?`<div class="sub">${esc(x.ansprech)}</div>`:''}${ln('Telefon',telL(x.tel))}${ln('E-Mail',mailL(x.mail))}${ln('Adresse',mapL(x.adresse))}${n?`<div><span class="tag">${n} Objekt${n>1?'e':''}</span></div>`:''}<div class="act"><button data-sedit>Bearbeiten</button><button class="ghost" data-sdel>Löschen</button></div></div>`}
+  const k=stamm.kunden.find(c=>c.id===x.kunde);return`<div class="card sd" data-sid="${esc(x.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(x.name)}</h3>${x.art?`<span class="tag">${esc(x.art)}</span>`:''}</div>${k?`<div class="sub">${esc(k.firma)}</div>`:''}${ln('Objektleiter',esc(x.leiter||''))}${ln('Telefon',telL(x.tel))}${ln('Adresse',mapL(x.adresse))}<div class="act"><button data-sedit>Bearbeiten</button><button class="ghost" data-sdel>Löschen</button></div></div>`}).join('')
+  :`<div class="card"><p class="small" style="margin:0">${q?'Keine Treffer.':kd?'Noch keine Kunden angelegt. Tippe auf „+ Kunde anlegen“.':'Noch keine Objekte angelegt. Tippe auf „+ Objekt anlegen“.'}</p></div>`}
+$('#kSuche').addEventListener('input',()=>renderStamm('kunden'));$('#oSuche').addEventListener('input',()=>renderStamm('objekte'));
+let stEdit=null;
+function openStamm(v,x){stEdit={v,id:x?x.id:null};$('#mStT').textContent=(x?'':'Neu: ')+(v==='kunden'?(x?'Kunde bearbeiten':'Kunde'):(x?'Objekt bearbeiten':'Objekt'));x=x||{};
+ $('#stForm').innerHTML=SF[v].map(([k,l,t,req])=>`<div><label for="sf-${k}">${l}${req?' *':''}</label>${t==='area'?`<textarea id="sf-${k}" rows="2">${esc(x[k])}</textarea>`:t==='kunde'?`<select id="sf-${k}"><option value="">– kein Kunde –</option>${stamm.kunden.slice().sort((a,b)=>a.firma.localeCompare(b.firma)).map(c=>`<option value="${esc(c.id)}"${c.id===x[k]?' selected':''}>${esc(c.firma)}</option>`).join('')}</select>`:`<input id="sf-${k}" ${t==='tel'?'type="tel" inputmode="tel"':t==='email'?'type="email" inputmode="email"':t==='art'?'list="artListe"':''} value="${esc(x[k])}">`}</div>`).join('');
+ $('#mStamm').hidden=false;setTimeout(()=>$('#stForm input,#stForm textarea')?.focus(),50)}
+$('#stNo').onclick=()=>$('#mStamm').hidden=true;
+$('#stForm').addEventListener('submit',e=>e.preventDefault());
+$('#stOk').onclick=()=>{const{v,id}=stEdit,o={id:id||uid(v==='kunden'?'ku':'ob')};for(const[k,,,req]of SF[v]){o[k]=$('#sf-'+k).value.trim();if(req&&!o[k]){toast('Bitte '+(k==='firma'?'die Firma':'die Objektbezeichnung')+' eintragen');return}}
+ const i=stamm[v].findIndex(x=>x.id===o.id);if(i<0)stamm[v].push(o);else stamm[v][i]=o;saveStamm();$('#mStamm').hidden=true;renderStamm(v);toast('Gespeichert')};
+document.addEventListener('click',async e=>{const n=e.target.closest('[data-neu]');if(n){openStamm(n.dataset.neu);return}
+ const b=e.target.closest('[data-sedit],[data-sdel]');if(!b)return;const v=b.closest('#kList')?'kunden':'objekte',x=stamm[v].find(y=>y.id===b.closest('[data-sid]').dataset.sid);if(!x)return;
+ if(b.hasAttribute('data-sedit')){openStamm(v,x);return}
+ if(!(await ask(v==='kunden'?'Kunde löschen?':'Objekt löschen?',`„${v==='kunden'?x.firma:x.name}“ wird entfernt. Bereits gespeicherte Kontrollen bleiben unverändert.`,'Löschen')))return;
+ stamm[v]=stamm[v].filter(y=>y!==x);if(v==='kunden')stamm.objekte.forEach(o=>{if(o.kunde===x.id)o.kunde=''});saveStamm();renderStamm(v)});
+
 /* ---------- Fristen auf der Startseite ---------- */
 async function allRecs(){if(mode==='db'){const s=await db.collection(base).get();return s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_'))}return LS.get('arch')||[]}
 async function putRec(rec){if(mode==='db'){await db.doc(base+'/'+rec.id).set(rec);return}const a=(LS.get('arch')||[]).filter(x=>x.id!==rec.id);a.push(rec);a.sort((x,y)=>(y.ts||0)-(x.ts||0));LS.set('arch',a);arch=a;if(MS.bereit()){try{await odPutRec(rec)}catch(e){}}}
@@ -888,7 +963,7 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
  if(b.hasAttribute('data-fopen')){draft=clone(r);delete draft.ts;closed.clear();saveDraft();location.hash='kontrolle';return}
  if(b.hasAttribute('data-ferl')){if(!(await ask('Nachkontrolle erledigt?',`Die Frist für ${r.kopf.objekt||'diese Kontrolle'} (${fmtD(r.mass.frist)}) wird aus der Liste entfernt. Die Kontrolle gilt dann als abgeschlossen.`,'Erledigt')))return;r.nachErl=true;await putRec(r);toast('Als erledigt markiert');renderFristen();return}
  if(b.hasAttribute('data-fnach')){if(hasData(draft)&&!(['done','nach'].includes(status(draft).k)&&draft.id)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
-  const d=newDraft(TY(r.forms[0].type)?r.forms[0].type:types[0].id);['objekt','auftraggeber','dienstleister','person','pid','posten','kontrolleur'].forEach(k=>{if(r.kopf[k])d.kopf[k]=r.kopf[k]});d.kopf.anlass='Nachkontrolle';d.firma=clone(r.firma||d.firma);d.nachVon=r.id;
+  const d=newDraft(TY(r.forms[0].type)?r.forms[0].type:types[0].id);['objekt','objektId','adresse','auftraggeber','kundeId','ansprech','dienstleister','person','pid','posten','kontrolleur'].forEach(k=>{if(r.kopf[k])d.kopf[k]=r.kopf[k]});d.kopf.anlass='Nachkontrolle';d.firma=clone(r.firma||d.firma);d.nachVon=r.id;
   d.forms[0].extra.push({id:uid('x'),t:`Maßnahme aus der Kontrolle vom ${fmtD(r.kopf.datum)} umgesetzt${r.mass.text?': '+String(r.mass.text).slice(0,200):''}`,r:''});
   draft=d;closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0);toast('Nachkontrolle angelegt – nach dem Speichern verschwindet die Frist aus der Liste')}});
 
@@ -896,11 +971,11 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
 {const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
 
 /* ---------- Ansichten ---------- */
-const V=['start','kontrolle','pruefpunkte','archiv'];
+const V=['start','kontrolle','pruefpunkte','archiv','kunden','objekte'];
 function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft)v='start';
- V.forEach(k=>{$('#v-'+k).hidden=k!==v;if(k===v)$('#t-'+k).setAttribute('aria-current','page');else $('#t-'+k).removeAttribute('aria-current')});
+ V.forEach(k=>{$('#v-'+k).hidden=k!==v;const tb=$('#t-'+k);if(tb){if(k===v)tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}});
  if(mode==='wait'){if(v==='start')renderStart();return}
- if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
+ if(v==='kunden'||v==='objekte')renderStamm(v);if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
 if(!msPopup){window.addEventListener('hashchange',route);route();init();renderOd()}
 }
 </script>
