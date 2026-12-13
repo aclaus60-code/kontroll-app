@@ -517,7 +517,7 @@ const hasData=d=>!!d&&(FL(d).some(([f])=>Object.values(f.res).some(r=>r&&(r.s||r
 
 /* ---------- Speichern ---------- */
 let dT=null;
-function saveDraft(){LS.set('draft',draft);clearTimeout(dT);if(mode!=='db')return;dT=setTimeout(()=>db.doc(base+'/entwurf').set(clone(draft)).catch(()=>setSync('Speichern fehlgeschlagen – lokal gesichert')),1500)}
+function saveDraft(){if(!draft)return;LS.set('draft',draft);clearTimeout(dT);if(mode!=='db')return;dT=setTimeout(()=>db.doc(base+'/entwurf').set(clone(draft)).catch(()=>setSync('Speichern fehlgeschlagen – lokal gesichert')),1500)}
 let tT=null;
 function saveTpl(delMod,delType){LS.set('tpl',mods);LS.set('types',types);if(mode!=='db'){LS.set('tplStand',Date.now());if(window.odQueueTpl)odQueueTpl();return}
  if(delMod)db.doc(base+'/lists/tpl/'+delMod).delete().catch(()=>{});if(delType)db.doc(base+'/lists/typen/'+delType).delete().catch(()=>{});
@@ -567,7 +567,7 @@ function renderStart(){renderFristen();$('#qK').textContent=stamm.kunden.length+
 }
 $('#types').addEventListener('click',async e=>{const b=e.target.closest('[data-type]');if(!b)return;
  if(hasData(draft)&&!(['done','nach'].includes(status(draft).k)&&draft.id)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
- const keep=draft?{k:draft.kopf.kontrolleur||'',f:draft.firma}:null;draft=newDraft(b.dataset.type);if(keep){draft.kopf.kontrolleur=keep.k;draft.firma=clone(keep.f)}closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0)});
+ if(draft)LS.set('lastK',{k:draft.kopf.kontrolleur||'',f:draft.firma,t:draft.forms[0].type});draft=freshDraft(b.dataset.type);closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0)});
 $('#bResume').onclick=()=>location.hash='kontrolle';
 
 /* ---------- Inhalt ---------- */
@@ -702,15 +702,18 @@ $('#mPenOk').onclick=()=>{$('#mPen').hidden=true;penPt=null;renderKontrolle()};
 document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=e.target.closest('[data-clear]');const P=k=>pads[k]||dyn[k];if(u)P(u.dataset.undo)?.undo();if(c)P(c.dataset.clear)?.clear()});
 
 /* ---------- Aktionen ---------- */
-async function save(){
+function resetDraft(){if(draft){LS.set('lastK',{k:draft.kopf.kontrolleur||'',f:draft.firma,t:draft.forms[0].type})}clearTimeout(dT);draft=null;LS.del('draft');closed.clear();if(mode==='db')db.doc(base+'/entwurf').delete().catch(()=>{})}
+function freshDraft(tid){const l=LS.get('lastK')||{};const d=newDraft(tid||l.t||types[0].id);if(l.k)d.kopf.kontrolleur=l.k;if(l.f)d.firma=clone(l.f);return d}
+async function save(leave){
  if(!draft)return;if(!draft.id)draft.id=uid('k_');const rec=clone(draft);rec.ts=Date.now();
  if(draft.nachVon){const nv=draft.nachVon;delete draft.nachVon;delete rec.nachVon;try{const o=(await allRecs()).find(x=>x.id===nv);if(o&&!o.nachErl){o.nachErl=true;o.nachDurch=rec.id;await putRec(o)}}catch(e){}}
  if(mode==='db'){try{await db.doc(base+'/'+rec.id).set(rec);toast('Im Archiv gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}}
  else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);if(MS.bereit()){try{await odPutRec(rec);toast('Gespeichert und in OneDrive abgelegt')}catch(e){toast('Auf diesem Gerät gespeichert – OneDrive: '+e.message)}}else toast('Auf diesem Gerät gespeichert')}
  saveDraft();
+ if(leave){resetDraft();location.hash='start';scrollTo(0,0)}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='save')save();else if(a==='pdf'){if(draft)openOut(draft)}else if(a==='new')location.hash='start';else if(a==='toc'){renderToc();$('#mToc').hidden=false}});
+ if(a==='save')save(true);else if(a==='pdf'){if(draft)openOut(draft)}else if(a==='new')location.hash='start';else if(a==='toc'){renderToc();$('#mToc').hidden=false}});
 
 /* ---------- Editor ---------- */
 function renderEditor(){
@@ -817,19 +820,23 @@ const inClaude=/claude/.test(location.hostname),UA=navigator.userAgent,pcPrint=/
 const OUTL={print:'Drucken',save:'Als PDF speichern',mail:'Per E-Mail senden'};
 async function makePdf(rec){const r=await buildPdf(rec);if(r&&await dlFile(r.fn,r.blob))toast('PDF gespeichert')}
 let outRec=null,outPdf=null,outQ=[],outDone={};
-function openOut(rec){outRec=rec;outPdf=null;const sel=LS.get('outSel')||['save'];$$('#mOut .opt input').forEach(i=>i.checked=sel.includes(i.value));
+let outFromDraft=false;
+function openOut(rec){outFromDraft=rec===draft;outRec=rec;outPdf=null;const sel=LS.get('outSel')||['save'];$$('#mOut .opt input').forEach(i=>i.checked=sel.includes(i.value));
  $('#o-to').value=LS.get('mailTo')||'';$('#o-sub').value=`Kontrollprotokoll ${fmtD(rec.kopf.datum)}${rec.kopf.objekt?' – '+rec.kopf.objekt:''}`;$('#o-txt').value=LS.get('mailTxt')||'Guten Tag,\n\nanbei das Kontrollprotokoll als PDF.\n\nMit freundlichen Grüßen';
  mailVis();$('#outSel').hidden=false;$('#outRun').hidden=true;$('#mOut').hidden=false}
 function mailVis(){$('#mailF').hidden=!$('#mOut .opt input[value=mail]').checked}
 $('#mOut').addEventListener('change',e=>{if(e.target.matches('.opt input'))mailVis()});
-$('#outNo').onclick=$('#outClose').onclick=()=>{$('#mOut').hidden=true};
+$('#outNo').onclick=()=>{$('#mOut').hidden=true};
+function outFinish(){if($('#mOut').hidden)return;$('#mOut').hidden=true;if(outFromDraft&&draft&&outRec===draft){outFromDraft=false;save(true)}}
+$('#outClose').onclick=outFinish;
 $('#outGo').onclick=async()=>{const sel=$$('#mOut .opt input').filter(i=>i.checked).map(i=>i.value);if(!sel.length){toast('Bitte mindestens eine Möglichkeit wählen');return}
  LS.set('outSel',sel);LS.set('mailTo',$('#o-to').value.trim());LS.set('mailTxt',$('#o-txt').value);
  outPdf=await buildPdf(outRec);if(!outPdf)return;outQ=sel.slice();outDone={};$('#outSel').hidden=true;$('#outRun').hidden=false;renderSteps();await runStep()};
 $('#outNext').onclick=()=>runStep();
 function renderSteps(){const all=['print','save','mail'].filter(k=>k in outDone||outQ.includes(k));$('#outSteps').innerHTML=all.map(k=>{const s=outDone[k];return`<li class="${s===true?'ok':s?'err':''}"><span>${OUTL[k]}</span><span class="s">${s===true?'✓ erledigt':s?esc(s):'wartet'}</span></li>`}).join('');
  const nx=outQ[0];$('#outNext').hidden=!nx;if(nx)$('#outNext').textContent='Weiter: '+OUTL[nx]}
-async function runStep(){const k=outQ.shift();if(!k)return;let r=true;try{r=await OUT[k]()}catch(e){r=e&&e.name==='AbortError'?'abgebrochen':'fehlgeschlagen'}outDone[k]=r;renderSteps()}
+async function runStep(){const k=outQ.shift();if(!k)return;let r=true;try{r=await OUT[k]()}catch(e){r=e&&e.name==='AbortError'?'abgebrochen':'fehlgeschlagen'}outDone[k]=r;renderSteps();
+ if(!outQ.length&&Object.values(outDone).every(x=>x===true))setTimeout(outFinish,1200)}
 const pdfFile=()=>new File([outPdf.blob],outPdf.fn,{type:'application/pdf'});
 const canShare=()=>!!(navigator.canShare&&navigator.canShare({files:[pdfFile()]}));
 const OUT={
@@ -972,7 +979,7 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
 
 /* ---------- Ansichten ---------- */
 const V=['start','kontrolle','pruefpunkte','archiv','kunden','objekte'];
-function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft)v='start';
+function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft){draft=freshDraft();saveDraft()}
  V.forEach(k=>{$('#v-'+k).hidden=k!==v;const tb=$('#t-'+k);if(tb){if(k===v)tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}});
  if(mode==='wait'){if(v==='start')renderStart();return}
  if(v==='kunden'||v==='objekte')renderStamm(v);if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
