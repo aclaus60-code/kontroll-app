@@ -72,11 +72,15 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 .type .d{color:var(--mut);font-size:15px;font-weight:500}
 .type .m{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .type .m span{font-size:13px;background:var(--soft);border-radius:8px;padding:2px 8px;font-weight:600;color:var(--mut)}
+.resume.fertig{background:var(--okt);color:var(--ink)}
+.donebox{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px;color:var(--ink);margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);cursor:pointer}
+.donebox input{width:24px;height:24px;min-height:24px;accent-color:var(--ok)}
+.donebox:has(input:checked){background:var(--okt);color:var(--ok)}
 .resume{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--yel);color:var(--yink)}
 </style>
 <main id="v-start" class="wrap" hidden style="padding-bottom:40px">
  <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führst du durch?</h2><p>Wähle den passenden Vordruck. Weitere Formulare hängst du am Ende des Formulars an.</p></div>
- <div class="card resume" id="resume" hidden><span><b>Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
+ <div class="card resume" id="resume" hidden><span><b id="resumeH">Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
  <div class="types" id="types"></div>
 </main>
 
@@ -125,6 +129,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
     <div class="prog" title="Fortschritt"><i id="rp"></i></div>
    </div>
    <div class="acts"><button class="pri" data-act="save">Speichern</button><button data-act="pdf">PDF</button></div>
+   <label class="donebox"><input type="checkbox" data-done> Kontrolle abgeschlossen</label>
    <div class="card" style="padding:14px"><div class="small" style="font-weight:700;margin-bottom:8px">Stift</div><div class="tools" data-tools></div></div>
    <nav class="card toc" id="toc" aria-label="Inhalt des Formulars"></nav>
    <button data-act="new">Neue Kontrolle</button>
@@ -225,6 +230,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
       <div><div class="pad" style="aspect-ratio:3/1"><canvas id="pSigP"></canvas></div><div class="padbar"><span class="small">Kontrollierte Person / Objektverantwortlicher</span><span><button class="pri fsb" data-fs="sigP">⛶ Vollbild</button><button class="ghost" data-undo="sigP">Rückgängig</button><button class="ghost" data-clear="sigP">Leeren</button></span></div></div>
      </div>
      <div class="signote"><b>Hinweis zur Unterschrift:</b> Die Unterschrift wird direkt auf dem Gerät erfasst und ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-VO). Ihr darf die Rechtswirkung und die Zulässigkeit als Beweismittel nicht allein deshalb abgesprochen werden, weil sie elektronisch vorliegt (Art. 25 Abs. 1 eIDAS-VO); das gilt auch für das daraus erstellte PDF. Verlangt ein Gesetz die Schriftform, ersetzt nur eine qualifizierte elektronische Signatur die eigenhändige Unterschrift (§ 126a BGB).</div>
+     <label class="donebox" style="margin-top:14px"><input type="checkbox" data-done> Kontrolle abgeschlossen</label>
      <p class="small" style="margin-bottom:0">Personenbezogene Daten nur im erforderlichen Umfang erfassen (Datenminimierung, Art. 5 Abs. 1 lit. c DSGVO).</p>
     </section>
    </div>
@@ -498,17 +504,18 @@ function cnt(f,pts){let a=0,b=0,n=0,o=0;pts.forEach(p=>{const s=f.res[p.id]?.s;s
 const scoreF=f=>cnt(f,ptsOf(f));
 function score(d){const t={a:0,b:0,n:0,o:0};FL(d).forEach(([f])=>{const s=scoreF(f);for(const k in t)t[k]+=s[k]});return fin(t)}
 function fin(t){const q=t.a+t.b?Math.round(t.a/(t.a+t.b)*100):null,all=t.a+t.b+t.n+t.o;return{...t,q,all,done:all-t.o,u:q==null?'Noch nichts bewertet':q>=90?'Ohne Beanstandung':q>=75?'Geringe Mängel':'Erhebliche Mängel'}}
-function renderScore(){const s=score(draft),q=s.q==null?'–':s.q+' %',w=(s.all?s.done/s.all*100:0)+'%';
+function isDone(d){if(!d)return false;if(d.done===true||d.done===false)return d.done;const s=score(d);return s.all>0&&s.o===0}
+function renderScore(){$$('[data-done]').forEach(c=>c.checked=isDone(draft));const s=score(draft),q=s.q==null?'–':s.q+' %',w=(s.all?s.done/s.all*100:0)+'%';
  $('#rq').textContent=q;$('#ru').textContent=s.u;$('#r1').textContent=s.a;$('#r2').textContent=s.b;$('#r3').textContent=s.n;$('#r4').textContent=s.o;$('#rp').style.width=w;
  $('#mq').textContent=q;$('#mu').textContent=s.u;$('#mc').textContent=`${s.done} von ${s.all} bewertet · n.i.O.: ${s.b}`;$('#mp').style.width=w;$('#bq').textContent=q;renderToc()}
 
 /* ---------- Start ---------- */
 function renderStart(){
  $('#types').innerHTML=types.map((t,i)=>`<button class="type" data-type="${esc(t.id)}"><span class="no"><i>${i+1}</i>Vordruck ${i+1}</span><b>${esc(t.name)}</b><span class="d">${esc(t.desc)}</span><span class="m">${t.mods.map(id=>mods.find(m=>m.id===id)).filter(Boolean).map(m=>`<span>${esc(m.name)}</span>`).join('')||'<span>Eigene Prüfpunkte</span>'}</span></button>`).join('');
- const on=hasData(draft);$('#resume').hidden=!on;if(on)$('#resumeT').textContent=`${draft.forms[0].name}${draft.kopf.objekt?' · '+draft.kopf.objekt:''}`;
+ const on=hasData(draft),fe=on&&isDone(draft);$('#resume').hidden=!on;$('#resume').classList.toggle('fertig',fe);$('#resumeH').textContent=fe?'✓ Zuletzt abgeschlossen':'Offenes Formular';$('#bResume').textContent=fe?'Ansehen':'Weiter ausfüllen';$('#bResume').className=fe?'':'pri';if(on)$('#resumeT').textContent=`${draft.forms[0].name}${draft.kopf.objekt?' · '+draft.kopf.objekt:''}`;
 }
 $('#types').addEventListener('click',async e=>{const b=e.target.closest('[data-type]');if(!b)return;
- if(hasData(draft)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
+ if(hasData(draft)&&!(isDone(draft)&&draft.id)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
  const keep=draft?{k:draft.kopf.kontrolleur||'',f:draft.firma}:null;draft=newDraft(b.dataset.type);if(keep){draft.kopf.kontrolleur=keep.k;draft.firma=clone(keep.f)}closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0)});
 $('#bResume').onclick=()=>location.hash='kontrolle';
 
@@ -564,6 +571,7 @@ document.addEventListener('input',e=>{
  else if(t.hasAttribute('data-x')){const f=draft.forms[FI(t)],p=f.extra.find(x=>x.id===t.closest('.pt').dataset.p);p.t=t.value;saveDraft()}
  else if(t.id==='m-text'||t.id==='m-frist'||t.id==='m-wer'){draft.mass[t.id.slice(2)]=t.value;saveDraft()}
  else if(t.id==='f-name'){draft.firma.name=t.value;saveDraft()}
+ else if(t.hasAttribute('data-done')){draft.done=t.checked;renderScore();save()}
 });
 document.addEventListener('change',async e=>{const t=e.target;if(!draft)return;
  if(t.id==='mainType'){if(!t.value)return;const f=draft.forms[0];if(Object.keys(f.res).length&&!(await ask('Kontrollart wechseln?','Die Bewertungen im Hauptformular gehen dabei verloren.','Wechseln'))){renderKontrolle();return}draft.forms[0]=newForm(t.value);saveDraft();renderKontrolle()}
@@ -677,7 +685,7 @@ async function loadArch(){
 const fmtD=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):(d||'');
 function renderArch(){
  if(!arch.length){$('#archiv').innerHTML='<p class="small" style="margin:0">Noch keine Kontrolle gespeichert. Wähle unter „Start“ eine Kontrollart, fülle das Formular aus und tippe auf „Speichern“.</p>';return}
- $('#archiv').innerHTML=`<table class="arch astack"><thead><tr><th>Datum</th><th>Kontrollart</th><th>Objekt</th><th style="text-align:right">Quote</th><th></th></tr></thead><tbody>${arch.map(a=>{const s=score(a),n=FL(a).length;return`<tr data-a="${esc(a.id)}"><td data-l="Datum" style="white-space:nowrap">${esc(fmtD(a.kopf.datum))}</td><td data-l="Kontrollart">${esc(a.forms[0].name)}${n>1?` <span class="small">+${n-1} Anlage${n>2?'n':''}</span>`:''}</td><td data-l="Objekt">${esc(a.kopf.objekt||'–')}</td><td class="n" data-l="Quote">${s.q==null?'–':s.q+' %'}</td><td><div class="act"><button data-open>Öffnen</button><button data-pdfa>PDF</button><button data-del aria-label="Löschen">✕</button></div></td></tr>`}).join('')}</tbody></table>`;
+ $('#archiv').innerHTML=`<table class="arch astack"><thead><tr><th>Datum</th><th>Kontrollart</th><th>Objekt</th><th>Status</th><th style="text-align:right">Quote</th><th></th></tr></thead><tbody>${arch.map(a=>{const s=score(a),n=FL(a).length;return`<tr data-a="${esc(a.id)}"><td data-l="Datum" style="white-space:nowrap">${esc(fmtD(a.kopf.datum))}</td><td data-l="Kontrollart">${esc(a.forms[0].name)}${n>1?` <span class="small">+${n-1} Anlage${n>2?'n':''}</span>`:''}</td><td data-l="Objekt">${esc(a.kopf.objekt||'–')}</td><td data-l="Status" style="white-space:nowrap;font-weight:600;color:${isDone(a)?'var(--ok)':'var(--mut)'}">${isDone(a)?'✓ abgeschlossen':'offen'}</td><td class="n" data-l="Quote">${s.q==null?'–':s.q+' %'}</td><td><div class="act"><button data-open>Öffnen</button><button data-pdfa>PDF</button><button data-del aria-label="Löschen">✕</button></div></td></tr>`}).join('')}</tbody></table>`;
 }
 $('#archiv').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=arch.find(x=>x.id===b.closest('tr').dataset.a);
  if(b.hasAttribute('data-open')){draft=clone(a);delete draft.ts;closed.clear();saveDraft();location.hash='kontrolle';toast('Kontrolle geöffnet')}
