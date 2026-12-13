@@ -723,7 +723,12 @@ async function buildPdf(rec){
 async function dlFile(name,blob){
  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});return true}}catch(err){toast(err&&err.code==='declined'?'Download abgebrochen':err&&err.code==='host_unavailable'?'Hier nicht möglich – bitte im Browser öffnen':'Datei konnte nicht gespeichert werden');return false}}
  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
-$('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:'Kontrollprotokoll',stand:new Date().toISOString(),draft,arch:mode==='db'?arch:(LS.get('arch')||[]),mods,types};if(await dlFile(`Kontrollprotokoll_Sicherung_${today()}.json`,new Blob([JSON.stringify(data)],{type:'application/json'})))toast('Sicherung erstellt')};
+$('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:'Kontrollprotokoll',stand:new Date().toISOString(),draft,arch:mode==='db'?arch:(LS.get('arch')||[]),mods,types};
+ const fn=`Kontrollprotokoll_Sicherung_${today()}.json`,blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+ if(!inClaude&&!/Windows/i.test(navigator.userAgent)){const file=new File([blob],fn,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});toast('Sicherung übergeben')}catch(e){toast(e&&e.name==='AbortError'?'Abgebrochen':'Teilen fehlgeschlagen')}return}}
+ if(!inClaude&&window.showSaveFilePicker){try{const fh=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Sicherung',accept:{'application/json':['.json']}}]});const w=await fh.createWritable();await w.write(blob);await w.close();toast('Sicherung gespeichert')}catch(e){if(e&&e.name!=='AbortError')toast('Speichern fehlgeschlagen')}return}
+ if(await dlFile(fn,blob))toast('Sicherung erstellt')};
 $('#fRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(err){toast('Datei ist keine gültige Sicherung');return}
  if(!d||d.app!=='Kontrollprotokoll'){toast('Datei ist keine Sicherung dieser App');return}
  if(!(await ask('Sicherung wiederherstellen?',`Formular und Prüfpunkte werden durch die Sicherung ersetzt, ${(d.arch||[]).length} Kontrollen werden ins Archiv übernommen.`,'Wiederherstellen')))return;
