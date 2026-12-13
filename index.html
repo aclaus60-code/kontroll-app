@@ -278,7 +278,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
 </style>
 <div class="modal" id="mPen" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mPenT">
- <h2 id="mPenT">Handschriftliche Bemerkung</h2><p class="small" id="mPenS" style="margin:4px 0 10px"></p>
+ <h2 id="mPenT">Handschriftliche Bemerkung</h2><p class="small" id="mPenS" style="margin:4px 0 2px"></p><p class="small" style="margin:0 0 10px">Nur S Pen oder Maus – Fingereingaben werden ignoriert.</p>
  <div class="pad lined" style="aspect-ratio:3/1"><canvas id="pPt"></canvas></div>
  <div class="btns"><button class="ghost" data-undo="pt">Rückgängig</button><button class="ghost" data-clear="pt">Leeren</button><button class="pri" id="mPenOk">Fertig</button></div>
 </div></div>
@@ -558,7 +558,7 @@ function drawStrokes(ctx,strokes,sc,col){
  (strokes||[]).forEach(s=>{const p=s.p;if(p.length===3){ctx.beginPath();ctx.fillStyle=col;ctx.arc(p[0]*sc,p[1]*sc,s.w*sc*.6,0,7);ctx.fill();return}
   for(let i=3;i<p.length;i+=3){ctx.beginPath();ctx.lineWidth=Math.max(.6,s.w*(.35+p[i+2]/100*1.3)*sc);ctx.moveTo(p[i-3]*sc,p[i-2]*sc);ctx.lineTo(p[i]*sc,p[i+1]*sc);ctx.stroke()}});
 }
-function makePad(cv,LW,get,set){
+function makePad(cv,LW,get,set,opt={}){
  const ctx=cv.getContext('2d');let cur=null,sc=1;const INK='#23313d';
  const draw=()=>drawStrokes(ctx,get(),sc,INK);
  const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=cv.width/LW;draw()};
@@ -566,7 +566,7 @@ function makePad(cv,LW,get,set){
  const prs=e=>Math.round((e.pointerType==='pen'?(e.pressure||.5):.5)*100);
  const erase=(x,y)=>{const s=get(),k=s.filter(st=>{for(let i=0;i<st.p.length;i+=3)if(Math.hypot(st.p[i]-x,st.p[i+1]-y)<14)return false;return true});if(k.length!==s.length){set(k);draw()}};
  const isErase=e=>tool==='erase'||(e.pointerType==='pen'&&(e.buttons&34));
- cv.addEventListener('pointerdown',e=>{if(penOnly&&e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
+ cv.addEventListener('pointerdown',e=>{if((penOnly||opt.pen)&&e.pointerType==='touch'){if(opt.pen&&!penOnly)toast('Hier bitte mit dem S Pen schreiben');return}e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);if(cur.erase){erase(x,y);continue}const p=cur.p,l=p.length;if(Math.hypot(p[l-3]-x,p[l-2]-y)<1.5)continue;p.push(x,y,prs(ev));ctx.strokeStyle=INK;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=Math.max(.6,cur.w*(.35+p[l+2]/100*1.3)*sc);ctx.moveTo(p[l-3]*sc,p[l-2]*sc);ctx.lineTo(x*sc,y*sc);ctx.stroke()}});
  const end=()=>{if(!cur)return;cur=null;set(get());saveDraft();renderToc()};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -577,7 +577,7 @@ let penPt=null;
 const pads={
  sigK:makePad($('#pSigK'),600,()=>draft?draft.sigK:[],v=>draft.sigK=v),
  sigP:makePad($('#pSigP'),600,()=>draft?draft.sigP:[],v=>draft.sigP=v),
- pt:makePad($('#pPt'),900,()=>penPt?(draft.forms[penPt.fi].res[penPt.id]?.h||[]):[],v=>{const f=draft.forms[penPt.fi],r=f.res[penPt.id]=f.res[penPt.id]||{};r.h=v})};
+ pt:makePad($('#pPt'),900,()=>penPt?(draft.forms[penPt.fi].res[penPt.id]?.h||[]):[],v=>{const f=draft.forms[penPt.fi],r=f.res[penPt.id]=f.res[penPt.id]||{};r.h=v},{pen:true})};
 let fsS=[],fsKey=null;
 pads.fs=makePad($('#pFs'),1000,()=>fsS,v=>fsS=v);
 function openSig(k){fsKey=k;fsS=[];$('#mSigT').textContent=k==='sigK'?'Unterschrift Kontrolleur':'Unterschrift kontrollierte Person / Objektverantwortlicher';$('#mSig').hidden=false;try{const r=document.documentElement.requestFullscreen?.();r&&r.catch&&r.catch(()=>{})}catch(e){}requestAnimationFrame(()=>pads.fs.draw())}

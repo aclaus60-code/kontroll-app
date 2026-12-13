@@ -1,5 +1,5 @@
 // Kontrollprotokoll – Service Worker (zuerst Netz, sonst Zwischenspeicher)
-const CACHE = 'kontrolle-v1';
+const CACHE = 'kontrolle-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './favicon.ico',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
