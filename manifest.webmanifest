@@ -1,0 +1,20 @@
+{
+  "name": "Kontrollprotokoll",
+  "short_name": "Kontrolle",
+  "description": "Prüfformular für Objekt-, Dienstaufsichts- und Materialkontrollen mit S-Pen-Unterschrift und PDF.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "de",
+  "background_color": "#eef2f5",
+  "theme_color": "#3f6db3",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

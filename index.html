@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrollprotokoll</title>
+<meta name="claude:search" content="Digitales Prüfformular für Kontrollen im Sicherheitsdienst. Zuerst die Kontrollart wählen (Objektkontrolle mit oder ohne Personal, Dienstaufsicht, Materialprüfung, Sonstiges), dann Prüfpunkte mit i.O., n.i.O. und n.z. bewerten, Bemerkungen tippen oder mit dem Stift schreiben, weitere Formulare anhängen, unterschreiben und als DIN-A4-PDF speichern. Ruhige, helle Oberfläche mit Karten, Fortschrittsanzeige und Inhaltsverzeichnis; ähnlich einer Checkliste oder einem Kontrollbericht.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3f6db3">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kontrolle">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, aber ruhig: ein Prüfprotokoll, das man stundenlang ohne Ermüdung bedient
+   IDEA ein sauber abgeheftetes Klemmbrett: einzelne Karten statt einer Endlosliste, Inhaltsverzeichnis am Rand
+   PICTURE die Prüfliste selbst; Fortschritt und Quote als ruhiger gelber Block, Status als sanft getönte Felder
+   COLOUR weiches Graublau als Grund, weiße Karten, Schiefer-Tinte, ruhiges Blau als Akzent, getöntes Grün/Rot statt Signalfarben
+   TYPE Manrope 700 + Manrope
+   LAYOUT PC: Seitenleiste mit Quote, Inhalt und Werkzeugen + Formular; Tablet/Handy: Werkzeugleiste oben, Aktionsleiste unten */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f5,#141a20);--card:light-dark(#fff,#1c242c);--ink:light-dark(#23313d,#dbe3ea);--mut:light-dark(#5f6f7c,#93a1ad);--line:light-dark(#dbe2e8,#2c3740);--soft:light-dark(#f4f7f9,#222b34);--acc:light-dark(#3f6db3,#8fb3ea);--accs:light-dark(#e6eef9,#22303f);--ok:light-dark(#2f7d52,#6cc596);--okt:light-dark(#e2f2e8,#1f3329);--bad:light-dark(#b8443a,#f08a7f);--badt:light-dark(#fbe6e3,#3a2422);--nz:light-dark(#66737f,#9aa7b3);--nzt:light-dark(#eaeef2,#26303a);--yel:light-dark(#ffe9a3,#4a3f1a);--yink:light-dark(#3b3210,#f5e6b0);--sh:0 1px 2px rgba(20,30,40,.06),0 4px 14px rgba(20,30,40,.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(3vw,14px)}
+h1{font-size:clamp(22px,3vw,28px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:clamp(18px,2.2vw,21px);margin:0;font-weight:700;letter-spacing:-.01em}
+h3{font-size:17px;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
+button:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:1px}
+button.pri{background:var(--acc);color:light-dark(#fff,#0f1720);border-color:var(--acc)}
+button.ghost{border-color:transparent;background:transparent;color:var(--acc)}
+input,select,textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-height:44px;width:100%}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.small{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:clamp(14px,2.4vw,22px);scroll-margin-top:84px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 4px rgba(30,60,110,.18))}.mark svg{display:block}
+.sync{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);overflow-x:auto}
+.tabs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--accs);color:var(--acc)}
+@media(max-width:560px){.top{padding-block:10px}.tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:0 8px;font-size:15px}}
+</style>
+<header class="wrap top">
+ <div class="brand"><div class="mark"><svg width="42" height="42" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f82cb"/><stop offset="1" stop-color="#2f5694"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><g> <rect x="138" y="104" width="236" height="300" rx="28" fill="#ffffff"/> <rect x="138" y="372" width="236" height="32" rx="16" fill="#e3eaf4" opacity=".9"/> <rect x="196" y="78" width="120" height="60" rx="18" fill="#cfdcee"/> <rect x="226" y="92" width="60" height="16" rx="8" fill="#3f6db3"/> <circle cx="190" cy="186" r="20" fill="#2e9d5b"/><path d="M180 186l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="176" width="112" height="20" rx="10" fill="#c9d5e6"/> <circle cx="190" cy="250" r="20" fill="#2e9d5b"/><path d="M180 250l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="240" width="92" height="20" rx="10" fill="#c9d5e6"/> <rect x="171" y="295" width="38" height="38" rx="10" fill="none" stroke="#b5c3d6" stroke-width="6"/> <rect x="226" y="304" width="76" height="20" rx="10" fill="#c9d5e6"/> <path d="M352 286c22 10 44 14 66 14v52c0 44-28 72-66 88-38-16-66-44-66-88v-52c22 0 44-4 66-14z" fill="#ffd36a" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/> <path d="M330 362l16 16 30-32" fill="none" stroke="#23313d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+  <div><h1>Kontrollprotokoll</h1><div class="sync" id="sync">Verbinde Speicher …</div></div></div>
+ <button class="pri" id="bInstall" hidden>App installieren</button>
+ <nav class="tabs" aria-label="Bereiche"><a href="#start" id="t-start">Start</a><a href="#kontrolle" id="t-kontrolle">Formular</a><a href="#pruefpunkte" id="t-pruefpunkte">Prüfpunkte</a><a href="#archiv" id="t-archiv">Archiv</a></nav>
+</header>
+
+<style>
+.hero{margin-top:6px}
+.hero p{margin:4px 0 0;color:var(--mut)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:18px}
+.type{text-align:left;display:flex;flex-direction:column;gap:8px;padding:18px;min-height:168px;border:1px solid transparent;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+.type:hover{border-color:var(--acc)}
+.type .no{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--acc)}
+.type .no i{width:28px;height:28px;border-radius:9px;background:var(--accs);display:grid;place-items:center;font-style:normal}
+.type b{font-size:18px;line-height:1.25;font-weight:700}
+.type .d{color:var(--mut);font-size:15px;font-weight:500}
+.type .m{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.type .m span{font-size:13px;background:var(--soft);border-radius:8px;padding:2px 8px;font-weight:600;color:var(--mut)}
+.resume{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--yel);color:var(--yink)}
+</style>
+<main id="v-start" class="wrap" hidden style="padding-bottom:40px">
+ <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führst du durch?</h2><p>Wähle den passenden Vordruck. Weitere Formulare hängst du am Ende des Formulars an.</p></div>
+ <div class="card resume" id="resume" hidden><span><b>Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
+ <div class="types" id="types"></div>
+</main>
+
+<style>
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:4px}
+.res{background:var(--yel);color:var(--yink);box-shadow:none}
+.res .q{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.res .u{font-weight:700;margin:4px 0 10px}
+.res dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+.res dt{font-size:12px;font-weight:600}.res dd{margin:0;font-size:19px;font-weight:800}
+.prog{height:8px;border-radius:8px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:currentColor;border-radius:8px;width:0;transition:width .3s}
+.toc{padding:8px}
+.toc button{width:100%;display:flex;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;min-height:40px;padding:0 10px;font-weight:600;border-radius:10px;font-size:15px}
+.toc button:hover{background:var(--soft)}
+.toc button span:last-child{color:var(--mut);font-size:13px;white-space:nowrap}
+.toc button.done span:last-child{color:var(--ok)}
+.toc .grp{font-size:12px;font-weight:700;color:var(--mut);padding:10px 10px 2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;min-height:38px;border-radius:9px;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--acc);box-shadow:var(--sh)}
+.tog[aria-pressed=true]{background:var(--accs);color:var(--acc);border-color:var(--acc)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strip{display:none}
+.bbar{display:none}
+@media(max-width:1023px){
+ .shell{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
+ .side{display:none}
+ .strip{display:flex;position:sticky;top:0;z-index:6;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+ .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;gap:8px;align-items:center;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
+ .bbar .qchip{background:var(--yel);color:var(--yink);border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:800;white-space:nowrap}
+ .bbar button{flex:1}
+}
+.strip .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.strip .tools>*{flex:none}
+@media(max-width:420px){.strip .seg button{padding:0 9px}.bbar{gap:6px}.bbar button{padding:0 8px}}
+</style>
+<div id="v-kontrolle" hidden>
+ <div class="wrap shell">
+  <aside class="side" aria-label="Übersicht">
+   <div class="card res" aria-live="polite">
+    <div style="font-size:13px;font-weight:700">Erfüllungsquote gesamt</div>
+    <div class="q" id="rq">–</div><div class="u" id="ru">Noch nichts bewertet</div>
+    <dl><div><dt>i.O.</dt><dd id="r1">0</dd></div><div><dt>n.i.O.</dt><dd id="r2">0</dd></div><div><dt>n.z.</dt><dd id="r3">0</dd></div><div><dt>offen</dt><dd id="r4">0</dd></div></dl>
+    <div class="prog" title="Fortschritt"><i id="rp"></i></div>
+   </div>
+   <div class="acts"><button class="pri" data-act="save">Speichern</button><button data-act="pdf">PDF</button></div>
+   <div class="card" style="padding:14px"><div class="small" style="font-weight:700;margin-bottom:8px">Stift</div><div class="tools" data-tools></div></div>
+   <nav class="card toc" id="toc" aria-label="Inhalt des Formulars"></nav>
+   <button data-act="new">Neue Kontrolle</button>
+  </aside>
+  <main>
+   <div class="strip"><div class="tools" data-tools></div></div>
+
+<style>
+.stack{display:flex;flex-direction:column;gap:16px}
+.kopf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:14px}
+.kart select{font-weight:700;font-size:17px;background:var(--accs);border-color:transparent;color:var(--acc)}
+details.sub{margin-top:14px;border-top:1px solid var(--line)}
+details.sub>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--acc);list-style:none}
+details.sub>summary::before{content:'+';width:22px;font-weight:800}
+details.sub[open]>summary::before{content:'–'}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding-bottom:6px;align-items:end}
+.logo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo img{max-height:52px;max-width:170px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
+.upd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accs);color:var(--acc);font-weight:600}
+.res-m{display:none}
+@media(max-width:1023px){.res-m{display:block}}
+@media(max-width:640px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+   <div class="stack">
+    <div class="card res res-m" aria-hidden="true"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><div style="font-size:13px;font-weight:700">Erfüllungsquote gesamt</div><div class="q" id="mq" style="font-size:38px">–</div></div><div style="text-align:right"><div class="u" id="mu" style="margin:0">Noch nichts bewertet</div><div style="font-size:13px" id="mc"></div></div></div><div class="prog"><i id="mp"></i></div></div>
+    <section class="card" id="sec-kopf">
+     <h2>Kopfdaten</h2>
+     <div class="kart" style="margin-top:12px"><label for="mainType">Kontrollart</label><select id="mainType"></select></div>
+     <div class="kopf" id="kopf"></div>
+     <details class="sub"><summary>Briefkopf mit Firmenname und Logo (optional)</summary>
+      <div class="bgrid">
+       <div><label for="f-name">Firmenname</label><input id="f-name" placeholder="leer lassen = neutral"></div>
+       <div><label for="f-logo">Logo (PNG oder JPG)</label><div class="logo"><input id="f-logo" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1"><img id="f-img" alt="Logo-Vorschau" hidden><button id="f-del" hidden>Entfernen</button></div></div>
+      </div>
+     </details>
+    </section>
+    <div class="card upd" id="upd" hidden><span style="flex:1">Deine Prüfpunkte wurden geändert.</span><button class="pri" id="bUpd">Übernehmen</button></div>
+
+<style>
+.fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:16px clamp(14px,2.4vw,22px);border-radius:18px;background:var(--accs);color:var(--acc);scroll-margin-top:84px}
+.fhead .tag{font-size:13px;font-weight:700;opacity:.85}
+.fhead .pc{font-weight:700;font-size:15px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
+.chips button{min-height:38px;font-size:14px;border-radius:20px}
+.chips button[aria-pressed=true]{background:var(--accs);color:var(--acc);border-color:var(--acc)}
+details.mod{padding:0;overflow:hidden}
+details.mod>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px clamp(14px,2.4vw,22px)}
+details.mod>summary::-webkit-details-marker{display:none}
+details.mod>summary .cnt{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;display:flex;gap:8px;align-items:center}
+details.mod>summary .cnt::after{content:'';width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 2px 0 4px}
+details.mod[open]>summary .cnt::after{transform:rotate(-135deg);margin-top:4px}
+details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height:6px}
+.mbody{padding:0 clamp(14px,2.4vw,22px) 14px}
+.mtools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:4px}
+.mtools button{min-height:36px;font-size:14px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.pt .t{font-weight:600;line-height:1.4}
+.pt .r{font-size:13px;color:var(--mut);margin-top:2px}
+.st{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.st button{border:0;background:none;min-width:62px;min-height:40px;padding:0 10px;border-radius:9px;color:var(--mut)}
+.st button[aria-pressed=true][data-s=io]{background:var(--okt);color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.st button[aria-pressed=true][data-s=nio]{background:var(--badt);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.st button[aria-pressed=true][data-s=nz]{background:var(--nzt);color:var(--nz);box-shadow:inset 0 0 0 1.5px var(--nz)}
+.pt .more{grid-column:1/-1;display:flex;gap:4px;margin-top:-4px}
+.pt .more button{min-height:34px;font-size:14px;padding:0 8px;border:0;background:none;color:var(--acc)}
+.pt .bm{grid-column:1/-1;display:none}
+.pt.open .bm,.pt.hasb .bm{display:block}
+.thumb{grid-column:1/-1;width:min(100%,330px);aspect-ratio:3/1;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pt.nio{background:linear-gradient(90deg,var(--badt),transparent 70%);margin-inline:calc(-1*clamp(14px,2.4vw,22px));padding-inline:clamp(14px,2.4vw,22px)}
+.xt{display:flex;gap:8px}
+.attach{border:2px dashed color-mix(in srgb,var(--acc) 40%,var(--line));background:transparent;box-shadow:none}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:640px){.pt{grid-template-columns:minmax(0,1fr)}.st{display:flex}.st button{flex:1}.agrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+    <div id="forms" class="stack"></div>
+
+<style>
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pad{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;overflow:hidden}
+.pad canvas{display:block;width:100%;height:100%;touch-action:none}
+.pad.lined{background:#fff repeating-linear-gradient(#fff 0 31px,#e6ebf0 31px 32px)}
+.padbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:6px 0 0;flex-wrap:wrap}
+.padbar button{min-height:36px;font-size:14px}
+.signote{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accs);font-size:14px;line-height:1.5}
+.mass{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.pads,.mass{grid-template-columns:minmax(0,1fr)}}
+</style>
+    <section class="card" id="sec-mass"><h2>Maßnahmen</h2>
+     <div class="mass">
+      <div><label for="m-text">Festgestellte Mängel und Maßnahmen</label><textarea id="m-text" rows="3"></textarea></div>
+      <div><label for="m-frist">Frist</label><input id="m-frist" type="date"></div>
+      <div><label for="m-wer">Verantwortlich</label><input id="m-wer"></div>
+     </div>
+    </section>
+    <section class="card" id="sec-sig"><h2>Unterschriften</h2>
+     <div class="pads" style="margin-top:12px">
+      <div><div class="pad" style="aspect-ratio:3/1"><canvas id="pSigK"></canvas></div><div class="padbar"><span class="small">Kontrolleur</span><span><button class="pri fsb" data-fs="sigK">⛶ Vollbild</button><button class="ghost" data-undo="sigK">Rückgängig</button><button class="ghost" data-clear="sigK">Leeren</button></span></div></div>
+      <div><div class="pad" style="aspect-ratio:3/1"><canvas id="pSigP"></canvas></div><div class="padbar"><span class="small">Kontrollierte Person / Objektverantwortlicher</span><span><button class="pri fsb" data-fs="sigP">⛶ Vollbild</button><button class="ghost" data-undo="sigP">Rückgängig</button><button class="ghost" data-clear="sigP">Leeren</button></span></div></div>
+     </div>
+     <div class="signote"><b>Hinweis zur Unterschrift:</b> Die Unterschrift wird direkt auf dem Gerät erfasst und ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-VO). Ihr darf die Rechtswirkung und die Zulässigkeit als Beweismittel nicht allein deshalb abgesprochen werden, weil sie elektronisch vorliegt (Art. 25 Abs. 1 eIDAS-VO); das gilt auch für das daraus erstellte PDF. Verlangt ein Gesetz die Schriftform, ersetzt nur eine qualifizierte elektronische Signatur die eigenhändige Unterschrift (§ 126a BGB).</div>
+     <p class="small" style="margin-bottom:0">Personenbezogene Daten nur im erforderlichen Umfang erfassen (Datenminimierung, Art. 5 Abs. 1 lit. c DSGVO).</p>
+    </section>
+   </div>
+  </main>
+ </div>
+ <div class="bbar"><span class="qchip" id="bq">–</span><button data-act="toc">Inhalt</button><button class="pri" data-act="save">Speichern</button><button data-act="pdf">PDF</button></div>
+</div>
+
+<style>
+.edgrid{display:grid;gap:14px;margin-top:12px}
+.edh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.edh input{font-weight:700;font-size:17px}
+.erow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;gap:8px;margin-top:8px;align-items:center}
+.icons{display:flex;gap:4px}
+.icons button{padding:0 10px;min-width:44px}
+.cbx{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;font-weight:500;margin:0;min-height:38px}
+.cbx input{width:22px;min-height:22px;accent-color:var(--acc)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px;margin-top:6px}
+.sec{font-size:clamp(20px,2.6vw,24px);margin-top:28px}
+@media(max-width:640px){.erow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-pruefpunkte" class="wrap" hidden style="padding-bottom:40px">
+ <div class="card"><h2>Prüfpunkte verwalten</h2><p style="margin:6px 0 12px;max-width:70ch;color:var(--mut)">Lege fest, welche Module jede Kontrollart öffnet, und pflege die Prüfpunkte. Die Grundliste enthält Rechtsbezüge; prüfe sie vor dem Einsatz gegen Auftrag und Dienstanweisung.</p><button id="bReset">Grundliste wiederherstellen</button></div>
+ <h2 class="sec">Kontrollarten</h2><div class="edgrid" id="edTypes"></div>
+ <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2 class="sec">Module und Prüfpunkte</h2><button id="bAddCat" class="pri">Modul hinzufügen</button></div>
+ <div class="edgrid" id="editor"></div>
+</main>
+
+<style>
+.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;margin:0}
+.arch{width:100%;border-collapse:collapse}
+.arch th,.arch td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.arch th{font-size:13px;color:var(--mut);font-weight:600}
+.arch tr:last-child td{border-bottom:0}
+.arch td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.arch .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.astack thead{display:none}.astack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.astack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.astack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.arch .act{justify-content:flex-start}}
+</style>
+<main id="v-archiv" class="wrap" hidden style="padding-bottom:40px">
+ <div class="card"><h2>Gespeicherte Kontrollen</h2><div id="archiv" style="margin-top:10px"><p class="small">Lade …</p></div></div>
+ <div class="card" style="margin-top:16px"><h2>Datensicherung</h2><p class="small" style="margin:4px 0 12px">Sichert Formular, Archiv und Prüfpunkte als Datei. Damit kannst du Daten auf ein anderes Gerät übertragen oder wiederherstellen.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="bBackup">Daten sichern</button><label class="btnlike" for="fRestore">Daten wiederherstellen</label><input id="fRestore" type="file" accept="application/json,.json" hidden></div></div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,22,30,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.box{background:var(--card);border-radius:20px;padding:20px;width:min(100%,760px);max-height:100%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.box .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.sheet{place-items:end center;padding:0}
+.sheet .box{border-radius:20px 20px 0 0;width:min(100%,560px);max-height:80vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
+</style>
+<div class="modal" id="mPen" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mPenT">
+ <h2 id="mPenT">Handschriftliche Bemerkung</h2><p class="small" id="mPenS" style="margin:4px 0 10px"></p>
+ <div class="pad lined" style="aspect-ratio:3/1"><canvas id="pPt"></canvas></div>
+ <div class="btns"><button class="ghost" data-undo="pt">Rückgängig</button><button class="ghost" data-clear="pt">Leeren</button><button class="pri" id="mPenOk">Fertig</button></div>
+</div></div>
+<div class="modal sheet" id="mToc" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Inhalt"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Inhalt</h2><button class="ghost" id="mTocX">Schließen</button></div><nav class="toc" id="toc2" style="padding:8px 0 0"></nav></div></div>
+<div class="modal" id="mAsk" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mAskT" style="width:min(100%,460px)">
+ <h2 id="mAskT"></h2><p id="mAskP" style="margin-bottom:0;color:var(--mut)"></p>
+ <div class="btns"><button id="mAskNo">Abbrechen</button><button class="pri" id="mAskYes">OK</button></div>
+</div></div>
+<style>
+.fsb{min-height:36px;font-size:14px;margin-right:4px}
+.fs{position:fixed;inset:0;z-index:40;background:#f4f7f9;color:#23313d;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px))}
+.fsbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fsbar b{font-size:18px}
+.fsbar button{color:#3f6db3}
+.fspad{flex:1;position:relative;border:2px dashed #c9d3db;border-radius:18px;background:#fff;overflow:hidden;touch-action:none}
+.fspad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.fsline{position:absolute;left:7%;right:7%;bottom:26%;border-bottom:2px solid #a7b3bd;pointer-events:none}
+.fsline span{position:absolute;left:0;top:8px;font-size:14px;color:#7d8a95}
+.fsline i{position:absolute;left:-4px;bottom:2px;font-style:normal;font-size:26px;color:#a7b3bd}
+.fsbtn{display:flex;justify-content:center;gap:clamp(40px,12vw,120px)}
+.rnd{width:76px;height:76px;border-radius:50%;border:0;color:#fff;font-size:36px;font-weight:800;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.rnd.red{background:#d64541}.rnd.green{background:#2e9d5b}
+.rnd:hover{border:0;filter:brightness(1.05)}
+</style>
+<div class="fs" id="mSig" hidden role="dialog" aria-modal="true" aria-labelledby="mSigT">
+ <div class="fsbar"><b id="mSigT">Unterschrift</b><button class="ghost" id="sigCancel">Abbrechen</button></div>
+ <div class="fspad"><canvas id="pFs"></canvas><div class="fsline"><i>×</i><span>Hier unterschreiben</span></div></div>
+ <div class="fsbtn"><button class="rnd red" id="sigX" aria-label="Unterschrift löschen" title="Löschen">✕</button><button class="rnd green" id="sigOk" aria-label="Unterschrift übernehmen" title="Übernehmen">✓</button></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- Grundliste ---------- */
+const G=[
+['c0','Sicherheitspersonal vor Ort',[
+['Dienstausweis mitgeführt und vollständig (Name, Arbeitgeber, Bewacherregister-ID, Unterschriften)','§ 18 Abs. 1–2 BewachV'],
+['Amtliches Ausweisdokument mitgeführt','§ 18 Abs. 2 BewachV'],
+['Namensschild oder Kennnummer sichtbar getragen (bei Tätigkeiten nach § 34a Abs. 1a S. 2 Nr. 1, 3–5 GewO)','§ 18 Abs. 3 BewachV'],
+['Dienstkleidung vollständig, sauber und einheitlich','§ 19 BewachV'],
+['Erforderlicher Qualifikationsnachweis vorhanden (Unterrichtung oder Sachkundeprüfung)','§ 34a Abs. 1a GewO'],
+['Pünktlicher Dienstantritt, Posten laut Dienstplan besetzt',''],
+['Wachsam und aufmerksam, keine private Ablenkung (z. B. Handy)',''],
+['Kein Alkohol- oder Drogeneinfluss erkennbar','§ 15 Abs. 2 DGUV Vorschrift 1'],
+['Kenntnis der Dienst- und Postenanweisung (Stichprobenfragen)','§ 17 BewachV'],
+['Kenntnis Alarm- und Notfallplan, Meldewege und Notrufnummern',''],
+['Auftreten und Kommunikation gegenüber Kunden und Besuchern',''],
+['Kommunikationsmittel einsatzbereit (Funk, Diensthandy, Akku)',''],
+['Persönliche Schutzausrüstung vollständig, sofern vorgeschrieben','DGUV Vorschrift 23']]],
+['c6','Objektzustand (unbesetztes Objekt)',[
+['Keine Einbruchs-, Vandalismus- oder Beschädigungsspuren',''],
+['Türen, Tore und Fenster verschlossen (Schließzustand geprüft)',''],
+['Einbruchmeldeanlage scharf geschaltet bzw. Status geprüft',''],
+['Keine unbefugten Personen oder Fahrzeuge auf dem Gelände',''],
+['Keine Auffälligkeiten durch Wasser, Brandgeruch, Gas oder Leckagen',''],
+['Haustechnik laut Auftrag geprüft (z. B. Heizung, Frostschutz)',''],
+['Kontrollpunkt im Wächterkontrollsystem bestätigt','']]],
+['c1','Objekt und Technik',[
+['Zutrittskontrolle umgesetzt (Ausweise, Besucher- und Lieferantenmanagement)',''],
+['Schlüssel- und Kartenverwaltung vollständig, Übergaben dokumentiert',''],
+['Gefahrenmeldeanlagen (BMA, EMA, GMA) ohne offene Störung, Meldungen bearbeitet',''],
+['Videoüberwachung funktionsfähig, Hinweisschilder vorhanden','§ 4 Abs. 2 BDSG, Art. 13 DSGVO'],
+['Zäune, Tore, Türen und Fenster unbeschädigt und verschlossen',''],
+['Außen- und Notbeleuchtung funktionsfähig',''],
+['Flucht- und Rettungswege frei und gekennzeichnet','ASR A2.3'],
+['Feuerlöscher zugänglich, Prüfplakette gültig','ASR A2.2'],
+['Erste-Hilfe-Material vollständig und zugänglich','ASR A4.3'],
+['Wachlokal oder Pforte sauber und ordentlich','']]],
+['c7','Dienstaufsicht: Gespräch und Belehrung',[
+['Besondere Vorkommnisse seit Dienstbeginn erfragt',''],
+['Anliegen und Probleme des Mitarbeiters aufgenommen',''],
+['Hinweise und Belehrungen erteilt und dokumentiert',''],
+['Ruhepausen eingehalten','§ 4 ArbZG'],
+['Ausrüstung vollständig (Taschenlampe, Funk, Schlüssel, Unterlagen)',''],
+['Arbeitsplatz und Wachlokal in ordnungsgemäßem Zustand','']]],
+['c2','Streifen- und Revierdienst',[
+['Streifengänge laut Revierplan und Zeitvorgabe durchgeführt',''],
+['Kontrollpunkte im Wächterkontrollsystem vollständig erfasst',''],
+['Feststellungen gemeldet und dokumentiert',''],
+['Interventionszeiten eingehalten',''],
+['Dienstfahrzeug: Zustand, Sauberkeit, Fahrtenbuch',''],
+['Objektschlüssel im Revierdienst sicher verwahrt',''],
+['Eigensicherung beachtet (Meldung vor Objektbetretung)','']]],
+['c3','ÖPNV-Einsatz',[
+['Sachkundeprüfung vorhanden (Kontrollgänge im öffentlichen Verkehrsraum)','§ 34a Abs. 1a S. 2 Nr. 1 GewO'],
+['Namensschild oder Kennnummer sichtbar getragen','§ 18 Abs. 3 BewachV'],
+['Einsatz in der vorgegebenen Streifenstärke',''],
+['Kenntnis von Hausrecht und Beförderungsbedingungen des Verkehrsunternehmens',''],
+['Deeskalierendes Auftreten gegenüber Fahrgästen',''],
+['Verbindung zur Leitstelle, Meldewege bekannt',''],
+['Vorfälle zeitnah dokumentiert',''],
+['Kenntnis der Jedermannrechte (vorläufige Festnahme, Notwehr, Notstand)','§ 127 Abs. 1 StPO, §§ 32, 34 StGB']]],
+['c4','Dienstbuch, Dienstvorschrift, QM und Datenschutz',[
+['Dienstanweisung vorhanden, aktuell, Kenntnisnahme dokumentiert','§ 17 BewachV'],
+['Objekt- und Postenanweisung am Posten verfügbar und aktuell',''],
+['Wachbuch / Dienstbuch (auch digital) vollständig und zeitnah geführt',''],
+['Übergabeprotokoll beim Schichtwechsel geführt',''],
+['Höchstarbeitszeit eingehalten','§ 3 ArbZG'],
+['Ruhezeit von 11 Stunden eingehalten','§ 5 ArbZG'],
+['Objekteinweisung nachgewiesen',''],
+['Arbeitsschutz-Unterweisung dokumentiert','§ 12 ArbSchG'],
+['Vorgaben aus dem QM-Handbuch umgesetzt (z. B. DIN EN ISO 9001, DIN 77200-1)',''],
+['Verpflichtung auf Vertraulichkeit vorhanden','Art. 29, Art. 32 Abs. 4 DSGVO'],
+['Personenbezogene Unterlagen nicht offen einsehbar (Besucherlisten, Wachbuch)','Art. 32 DSGVO'],
+['Keine dienstlichen Daten oder Fotos auf Privatgeräten',''],
+['Ereignis- und Fundsachenberichte ordnungsgemäß dokumentiert','']]],
+['c5','Aushänge',[
+['Notruf- und Alarmplan mit aktuellen Telefonnummern ausgehängt',''],
+['Flucht- und Rettungsplan ausgehängt und aktuell','ASR A2.3'],
+['Brandschutzordnung Teil A ausgehängt','DIN 14096'],
+['Aushang Erste Hilfe mit Ersthelfern und Notrufnummern','DGUV Information 204-001'],
+['Arbeitszeitgesetz zur Einsichtnahme ausgelegt oder ausgehängt','§ 16 Abs. 1 ArbZG'],
+['Hinweis auf Videoüberwachung vorhanden','§ 4 Abs. 2 BDSG'],
+['Hausordnung bzw. Benutzungsordnung ausgehängt',''],
+['Aushänge lesbar, unbeschädigt und aktuell','']]]];
+const defMods=()=>G.map((c,i)=>({id:c[0],name:c[1],order:i,pts:c[2].map((p,j)=>({id:c[0]+'p'+j,t:p[0],r:p[1]}))}));
+const DT=[
+['t1','Objektkontrolle ohne Sicherheitsmitarbeiter vor Ort','Unbesetztes Objekt: Zustand, Sicherung, Technik und Aushänge.',['c6','c1','c5'],false],
+['t2','Objektkontrolle mit Sicherheitsmitarbeiter vor Ort','Besetztes Objekt: Personal, Objekt und Technik, Aushänge.',['c0','c1','c5'],true],
+['t3','Dienstaufsichtskontrolle','Kontrolle des eingesetzten Personals mit Gespräch und Belehrung.',['c0','c7','c2'],true],
+['t4','Materialprüfung','Dienstbuch, Dienstvorschriften, Aushänge, QM und Datenschutz.',['c4','c5'],false],
+['t5','Sonstige Kontrollen','Freie Kontrolle: Module nach Bedarf zuschalten oder eigene Prüfpunkte anlegen.',[],false]];
+const defTypes=()=>DT.map((t,i)=>({id:t[0],name:t[1],desc:t[2],mods:t[3],pers:t[4],order:i}));
+const KOPF=[['datum','Datum','date'],['von','Beginn','time'],['bis','Ende','time'],['objekt','Objekt / Standort'],['auftraggeber','Auftraggeber'],['dienstleister','Sicherheitsdienstleister'],['person','Kontrollierte Person(en)','',1],['pid','Personal- / Bewacher-ID','',1],['posten','Posten / Dienstart','',1],['kontrolleur','Kontrolleur'],['anlass','Anlass','sel']];
+const ANL=['Routinekontrolle','Anlasskontrolle','Nachkontrolle','Unangekündigt'];
+
+/* ---------- Zustand ---------- */
+let mods=defMods(),types=defTypes(),draft=null,mode='wait',db=null,base='',arch=[];
+const closed=new Set();
+const TY=id=>types.find(t=>t.id===id);
+const newForm=tid=>{const t=TY(tid)||types[0];return{type:t.id,name:t.name,pers:!!t.pers,cats:clone(mods).map(c=>({id:c.id,name:c.name,on:t.mods.includes(c.id),pts:c.pts})),res:{},extra:[],notiz:[]}};
+const newDraft=tid=>({id:null,kopf:{datum:today(),von:nowT(),bis:'',anlass:ANL[0]},firma:{name:'',logo:'',lw:0,lh:0},forms:[newForm(tid),null,null],mass:{text:'',frist:'',wer:''},sigK:[],sigP:[]});
+function norm(d){if(!d)return d;d=clone(d);if(!d.forms){d.forms=[{type:'t2',name:'Objektkontrolle mit Sicherheitsmitarbeiter vor Ort',pers:true,cats:d.cats||[],res:d.res||{},extra:[],notiz:d.notiz||[]},null,null];delete d.cats;delete d.res;delete d.notiz}
+ while(d.forms.length<3)d.forms.push(null);d.forms.forEach(f=>{if(f){f.res=f.res||{};f.extra=f.extra||[];f.notiz=f.notiz||[];f.cats=f.cats||[]}});d.kopf=d.kopf||{};d.firma=d.firma||{name:'',logo:''};d.mass=d.mass||{};d.sigK=d.sigK||[];d.sigP=d.sigP||[];return d}
+const FL=d=>d.forms.map((f,i)=>[f,i]).filter(x=>x[0]);
+const LS={get(k){try{return JSON.parse(localStorage.getItem('kp_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kp_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('kp_'+k)}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const ask=(t,p,yes)=>new Promise(r=>{$('#mAskT').textContent=t;$('#mAskP').textContent=p;$('#mAskYes').textContent=yes||'OK';$('#mAsk').hidden=false;const done=v=>{$('#mAsk').hidden=true;r(v)};$('#mAskYes').onclick=()=>done(true);$('#mAskNo').onclick=()=>done(false)});
+const hasData=d=>!!d&&(FL(d).some(([f])=>Object.values(f.res).some(r=>r&&(r.s||r.b||(r.h&&r.h.length)))||f.notiz.length)||!!d.kopf.objekt||d.sigK.length>0);
+
+/* ---------- Speichern ---------- */
+let dT=null;
+function saveDraft(){LS.set('draft',draft);clearTimeout(dT);if(mode!=='db')return;dT=setTimeout(()=>db.doc(base+'/entwurf').set(clone(draft)).catch(()=>setSync('Speichern fehlgeschlagen – lokal gesichert')),1500)}
+let tT=null;
+function saveTpl(delMod,delType){LS.set('tpl',mods);LS.set('types',types);if(mode!=='db')return;
+ if(delMod)db.doc(base+'/lists/tpl/'+delMod).delete().catch(()=>{});if(delType)db.doc(base+'/lists/typen/'+delType).delete().catch(()=>{});
+ clearTimeout(tT);tT=setTimeout(()=>{mods.forEach((c,i)=>{c.order=i;db.doc(base+'/lists/tpl/'+c.id).set(clone(c)).catch(()=>{})});types.forEach((t,i)=>{t.order=i;db.doc(base+'/lists/typen/'+t.id).set(clone(t)).catch(()=>{})})},900)}
+function setSync(t){$('#sync').textContent=t}
+function upgradeMods(stored){if(stored)return;defMods().forEach(m=>{if(!mods.some(x=>x.id===m.id))mods.push(m)})}
+
+async function init(){
+ const fb=()=>{if(mode!=='wait')return;mode='local';const lt=LS.get('types');mods=LS.get('tpl')||defMods();upgradeMods(!!lt);types=lt||defTypes();draft=norm(LS.get('draft'));arch=LS.get('arch')||[];setSync('Nur auf diesem Gerät gespeichert');route()};
+ const timer=setTimeout(fb,10000);
+ try{
+  const c=window.claude;if(!c||!c.use){clearTimeout(timer);fb();return}
+  const d=await c.use('db'),u=await c.use('user');
+  if(!d||!u||mode!=='wait'){clearTimeout(timer);fb();return}
+  const id=await u.id();base='data/users/'+id;db=d;
+  const [ms,ts,ds]=await Promise.all([db.collection(base+'/lists/tpl').get(),db.collection(base+'/lists/typen').get(),db.doc(base+'/entwurf').get()]);
+  clearTimeout(timer);if(mode!=='wait')return;mode='db';
+  if(ms.docs.length)mods=ms.docs.map(x=>({...x.data()})).sort((a,b)=>a.order-b.order);
+  upgradeMods(ts.docs.length>0);
+  if(ts.docs.length)types=ts.docs.map(x=>({...x.data()})).sort((a,b)=>a.order-b.order);
+  draft=ds.exists?norm(ds.data()):null;if(!ds.exists)LS.del('draft');
+  setSync('Synchronisiert über deine Geräte');route();
+ }catch(e){clearTimeout(timer);fb()}
+}
+
+/* ---------- Ergebnis ---------- */
+const ptsOf=f=>f.cats.filter(c=>c.on).flatMap(c=>c.pts).concat(f.extra);
+function cnt(f,pts){let a=0,b=0,n=0,o=0;pts.forEach(p=>{const s=f.res[p.id]?.s;s==='io'?a++:s==='nio'?b++:s==='nz'?n++:o++});return{a,b,n,o}}
+const scoreF=f=>cnt(f,ptsOf(f));
+function score(d){const t={a:0,b:0,n:0,o:0};FL(d).forEach(([f])=>{const s=scoreF(f);for(const k in t)t[k]+=s[k]});return fin(t)}
+function fin(t){const q=t.a+t.b?Math.round(t.a/(t.a+t.b)*100):null,all=t.a+t.b+t.n+t.o;return{...t,q,all,done:all-t.o,u:q==null?'Noch nichts bewertet':q>=90?'Ohne Beanstandung':q>=75?'Geringe Mängel':'Erhebliche Mängel'}}
+function renderScore(){const s=score(draft),q=s.q==null?'–':s.q+' %',w=(s.all?s.done/s.all*100:0)+'%';
+ $('#rq').textContent=q;$('#ru').textContent=s.u;$('#r1').textContent=s.a;$('#r2').textContent=s.b;$('#r3').textContent=s.n;$('#r4').textContent=s.o;$('#rp').style.width=w;
+ $('#mq').textContent=q;$('#mu').textContent=s.u;$('#mc').textContent=`${s.done} von ${s.all} bewertet · n.i.O.: ${s.b}`;$('#mp').style.width=w;$('#bq').textContent=q;renderToc()}
+
+/* ---------- Start ---------- */
+function renderStart(){
+ $('#types').innerHTML=types.map((t,i)=>`<button class="type" data-type="${esc(t.id)}"><span class="no"><i>${i+1}</i>Vordruck ${i+1}</span><b>${esc(t.name)}</b><span class="d">${esc(t.desc)}</span><span class="m">${t.mods.map(id=>mods.find(m=>m.id===id)).filter(Boolean).map(m=>`<span>${esc(m.name)}</span>`).join('')||'<span>Eigene Prüfpunkte</span>'}</span></button>`).join('');
+ const on=hasData(draft);$('#resume').hidden=!on;if(on)$('#resumeT').textContent=`${draft.forms[0].name}${draft.kopf.objekt?' · '+draft.kopf.objekt:''}`;
+}
+$('#types').addEventListener('click',async e=>{const b=e.target.closest('[data-type]');if(!b)return;
+ if(hasData(draft)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
+ const keep=draft?{k:draft.kopf.kontrolleur||'',f:draft.firma}:null;draft=newDraft(b.dataset.type);if(keep){draft.kopf.kontrolleur=keep.k;draft.firma=clone(keep.f)}closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0)});
+$('#bResume').onclick=()=>location.hash='kontrolle';
+
+/* ---------- Inhalt ---------- */
+function renderToc(){if(!draft)return;
+ const it=(id,l,r,done)=>`<button data-go="${id}"${done?' class="done"':''}><span>${esc(l)}</span><span>${r}</span></button>`;
+ let h=it('sec-kopf','Kopfdaten','');
+ FL(draft).forEach(([f,i])=>{h+=`<div class="grp">${i?'Anlage '+i+': ':''}${esc(f.name)}</div>`;f.cats.filter(c=>c.on).forEach(c=>{const s=cnt(f,c.pts),dn=s.a+s.b+s.n;h+=it(`m-${i}-${c.id}`,c.name,dn+'/'+c.pts.length,dn===c.pts.length&&c.pts.length)});if(f.extra.length){const s=cnt(f,f.extra);h+=it(`m-${i}-x`,'Zusätzliche Punkte',(s.a+s.b+s.n)+'/'+f.extra.length)}h+=it(`n-${i}`,'Notizen',f.notiz.length?'✓':'')});
+ h+=`<div class="grp">Abschluss</div>`+it('sec-att','Formulare anhängen','')+it('sec-mass','Maßnahmen','')+it('sec-sig','Unterschriften',draft.sigK.length?'✓':'');
+ $('#toc').innerHTML=h;$('#toc2').innerHTML=h}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;$('#mToc').hidden=true;const el=document.getElementById(g.dataset.go);if(!el)return;if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#mTocX').onclick=()=>$('#mToc').hidden=true;
+$('#mToc').addEventListener('click',e=>{if(e.target.id==='mToc')$('#mToc').hidden=true});
+
+/* ---------- Formular ---------- */
+let dyn={};
+const prog=s=>`<div class="prog"><i style="width:${s.all?((s.all-s.o)/s.all*100):0}%"></i></div>`;
+function renderKontrolle(){
+ if(!draft){location.hash='start';return}
+ const pers=FL(draft).some(([f])=>f.pers);
+ $('#mainType').innerHTML=types.map(t=>`<option value="${esc(t.id)}"${t.id===draft.forms[0].type?' selected':''}>${esc(t.name)}</option>`).join('')+(TY(draft.forms[0].type)?'':`<option selected value="">${esc(draft.forms[0].name)}</option>`);
+ $('#kopf').innerHTML=KOPF.filter(k=>!k[3]||pers).map(([k,l,t])=>`<div><label for="k-${k}">${l}</label>${t==='sel'?`<select id="k-${k}" data-k="${k}">${ANL.map(a=>`<option${draft.kopf[k]===a?' selected':''}>${a}</option>`).join('')}</select>`:`<input id="k-${k}" data-k="${k}" type="${t||'text'}" value="${esc(draft.kopf[k])}">`}</div>`).join('');
+ $('#f-name').value=draft.firma.name||'';$('#f-img').hidden=$('#f-del').hidden=!draft.firma.logo;if(draft.firma.logo)$('#f-img').src=draft.firma.logo;
+ const modHtml=(f,fi,key,name,pts,x)=>{const s={...cnt(f,pts),all:pts.length};return`<details class="card mod" id="m-${fi}-${key}" data-key="${fi}-${key}"${closed.has(fi+'-'+key)?'':' open'}><summary><h3>${esc(name)}</h3><span class="cnt" data-cnt>${s.all-s.o}/${s.all}</span>${prog(s)}</summary><div class="mbody">${pts.length?`<div class="mtools"><button class="ghost" data-allio="${esc(key)}">Offene als i.O.</button></div>`:''}${pts.map(p=>ptHtml(f,p,x)).join('')}${x?`<button data-xadd style="margin-top:10px">+ Eigener Prüfpunkt</button>`:''}</div></details>`};
+ const formHtml=(f,fi)=>{const s=fin(scoreF(f));return`<div class="stack" data-f="${fi}"><div class="fhead" id="f-${fi}"><div><div class="tag">${fi?'Anlage '+fi:'Hauptformular'}</div><h2>${esc(f.name)}</h2></div><span class="pc" data-fpc>${s.done} von ${s.all} bewertet${s.q==null?'':' · '+s.q+' %'}</span></div>
+  <details class="card sub" style="margin:0;border:0;padding-block:6px"><summary>Module anpassen (${f.cats.filter(c=>c.on).length} aktiv)</summary><div class="chips">${f.cats.map(c=>`<button data-mod="${esc(c.id)}" aria-pressed="${!!c.on}">${esc(c.name)}</button>`).join('')}</div></details>
+  ${f.cats.filter(c=>c.on).map(c=>modHtml(f,fi,c.id,c.name,c.pts,false)).join('')}
+  ${modHtml(f,fi,'x','Zusätzliche Prüfpunkte',f.extra,true)}
+  <details class="card mod" id="n-${fi}" data-key="${fi}-n"${f.notiz.length||closed.has('o'+fi)?' open':''}><summary><h3>Handschriftliche Notizen</h3><span class="cnt">${f.notiz.length?'vorhanden':'leer'}</span></summary><div class="mbody"><div class="pad lined" style="aspect-ratio:1000/560"><canvas data-notiz="${fi}"></canvas></div><div class="padbar"><span class="small">Mit S Pen, Finger oder Maus schreiben</span><span><button class="ghost" data-undo="n${fi}">Rückgängig</button><button class="ghost" data-clear="n${fi}">Leeren</button></span></div></div></details></div>`};
+ const opt=v=>`<option value="">– kein Formular –</option>`+types.map(t=>`<option value="${esc(t.id)}"${v===t.id?' selected':''}>${esc(t.name)}</option>`).join('');
+ $('#forms').innerHTML=formHtml(draft.forms[0],0)+`<section class="card attach" id="sec-att"><h2>Weitere Formulare anhängen</h2><p class="small" style="margin:4px 0 0">Ein angehängtes Formular erscheint darunter zum Ausfüllen und im PDF als Anlage.</p><div class="agrid">${[1,2].map(i=>`<div><label for="att${i}">Anlage ${i}</label><select id="att${i}" data-att="${i}">${opt(draft.forms[i]?.type)}</select></div>`).join('')}</div></section>`+[1,2].filter(i=>draft.forms[i]).map(i=>formHtml(draft.forms[i],i)).join('');
+ $$('canvas[data-thumb]').forEach(cv=>{const pt=cv.closest('.pt'),f=draft.forms[FI(cv)];drawStrokes(cv.getContext('2d'),f.res[pt.dataset.p].h,600/900,'#23313d')});
+ Object.values(dyn).forEach(p=>p.ro.disconnect());dyn={};
+ $$('canvas[data-notiz]').forEach(cv=>{const fi=+cv.dataset.notiz;dyn['n'+fi]=makePad(cv,1000,()=>draft.forms[fi]?draft.forms[fi].notiz:[],v=>draft.forms[fi].notiz=v)});
+ $('#m-text').value=draft.mass.text||'';$('#m-frist').value=draft.mass.frist||'';$('#m-wer').value=draft.mass.wer||'';
+ pads.sigK.draw();pads.sigP.draw();renderScore();checkUpd();
+}
+function ptHtml(f,p,x){const r=f.res[p.id]||{};return`<div class="pt${r.s==='nio'?' nio':''}${r.b?' hasb':''}" data-p="${esc(p.id)}"><div>${x?`<div class="xt"><input aria-label="Eigener Prüfpunkt" placeholder="Prüfpunkt beschreiben" data-x value="${esc(p.t)}"><button data-xdel aria-label="Prüfpunkt entfernen">✕</button></div>`:`<div class="t">${esc(p.t)}</div>${p.r?`<div class="r">${esc(p.r)}</div>`:''}`}</div><div class="st" role="group" aria-label="Bewertung">${[['io','i.O.'],['nio','n.i.O.'],['nz','n.z.']].map(([s,l])=>`<button data-s="${s}" aria-pressed="${r.s===s}">${l}</button>`).join('')}</div><div class="more"><button data-showb>${r.b?'Bemerkung':'+ Bemerkung'}</button><button data-pen>✎ Mit Stift</button></div><div class="bm"><input aria-label="Bemerkung" placeholder="Bemerkung eingeben" data-b value="${esc(r.b)}"></div>${r.h&&r.h.length?'<canvas class="thumb" data-thumb width="600" height="200" aria-label="Handschriftliche Bemerkung, antippen zum Bearbeiten"></canvas>':''}</div>`}
+function refreshCounts(fi,det){const f=draft.forms[fi];if(det){const key=det.dataset.key.split('-').slice(1).join('-'),pts=key==='x'?f.extra:(f.cats.find(c=>c.id===key)||{pts:[]}).pts,s=cnt(f,pts),all=pts.length;det.querySelector('[data-cnt]').textContent=(all-s.o)+'/'+all;det.querySelector('summary .prog i').style.width=(all?(all-s.o)/all*100:0)+'%'}
+ const s=fin(scoreF(f)),el=document.querySelector(`[data-f="${fi}"] [data-fpc]`);if(el)el.textContent=`${s.done} von ${s.all} bewertet${s.q==null?'':' · '+s.q+' %'}`;renderScore()}
+const sig=f=>JSON.stringify(f.cats.map(c=>[c.id,c.name,c.pts]));
+const tplSig=()=>JSON.stringify(mods.map(c=>[c.id,c.name,c.pts]));
+function checkUpd(){const t=tplSig();let changed=false,auto=false;FL(draft).forEach(([f])=>{if(sig(f)!==t){if(!Object.keys(f.res).length&&!draft.id){merge(f);auto=true}else changed=true}});if(auto){saveDraft();renderKontrolle();return}$('#upd').hidden=!changed}
+function merge(f){const on={};f.cats.forEach(c=>on[c.id]=c.on);const t=TY(f.type);f.cats=clone(mods).map(c=>({id:c.id,name:c.name,on:on[c.id]??(t?t.mods.includes(c.id):false),pts:c.pts}))}
+$('#bUpd').onclick=()=>{FL(draft).forEach(([f])=>merge(f));saveDraft();renderKontrolle()};
+
+const FI=el=>+el.closest('[data-f]').dataset.f;
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.key){const k=d.dataset.key;if(k.endsWith('-n')){const o='o'+k.split('-')[0];d.open?closed.add(o):closed.delete(o)}else d.open?closed.delete(k):closed.add(k)}},true);
+document.addEventListener('input',e=>{
+ const t=e.target;if(!draft)return;
+ if(t.dataset.k){draft.kopf[t.dataset.k]=t.value;saveDraft()}
+ else if(t.hasAttribute('data-b')){const f=draft.forms[FI(t)],id=t.closest('.pt').dataset.p;(f.res[id]=f.res[id]||{}).b=t.value;saveDraft()}
+ else if(t.hasAttribute('data-x')){const f=draft.forms[FI(t)],p=f.extra.find(x=>x.id===t.closest('.pt').dataset.p);p.t=t.value;saveDraft()}
+ else if(t.id==='m-text'||t.id==='m-frist'||t.id==='m-wer'){draft.mass[t.id.slice(2)]=t.value;saveDraft()}
+ else if(t.id==='f-name'){draft.firma.name=t.value;saveDraft()}
+});
+document.addEventListener('change',async e=>{const t=e.target;if(!draft)return;
+ if(t.id==='mainType'){if(!t.value)return;const f=draft.forms[0];if(Object.keys(f.res).length&&!(await ask('Kontrollart wechseln?','Die Bewertungen im Hauptformular gehen dabei verloren.','Wechseln'))){renderKontrolle();return}draft.forms[0]=newForm(t.value);saveDraft();renderKontrolle()}
+ else if(t.dataset.att){const i=+t.dataset.att,old=draft.forms[i];if(old&&Object.keys(old.res).length&&!(await ask('Anlage ersetzen?',`Die Bewertungen in Anlage ${i} gehen dabei verloren.`,'Ersetzen'))){renderKontrolle();return}draft.forms[i]=t.value?newForm(t.value):null;saveDraft();renderKontrolle();if(t.value)document.getElementById('f-'+i)?.scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='f-logo'&&t.files[0]){const img=new Image(),url=URL.createObjectURL(t.files[0]);img.onload=()=>{const s=Math.min(1,480/img.width,160/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);draft.firma.logo=c.toDataURL('image/jpeg',.9);draft.firma.lw=c.width;draft.firma.lh=c.height;URL.revokeObjectURL(url);t.value='';saveDraft();renderKontrolle();toast('Logo übernommen')};img.onerror=()=>toast('Bild konnte nicht gelesen werden');img.src=url}
+});
+$('#f-del').onclick=()=>{draft.firma.logo='';saveDraft();renderKontrolle()};
+$('#forms').addEventListener('click',e=>{
+ if(e.target.matches('canvas[data-thumb]')){openPen(FI(e.target),e.target.closest('.pt').dataset.p);return}
+ const b=e.target.closest('button');if(!b||!b.closest('[data-f]'))return;const fi=FI(b),f=draft.forms[fi];
+ if(b.dataset.mod){const c=f.cats.find(x=>x.id===b.dataset.mod);c.on=!c.on;saveDraft();renderKontrolle();return}
+ if(b.hasAttribute('data-xadd')){const p={id:uid('x'),t:'',r:''};f.extra.push(p);saveDraft();renderKontrolle();document.querySelector(`[data-f="${fi}"] [data-p="${p.id}"] [data-x]`)?.focus();return}
+ if(b.dataset.allio){const k=b.dataset.allio,pts=k==='x'?f.extra:f.cats.find(c=>c.id===k).pts;pts.forEach(p=>{const r=f.res[p.id]=f.res[p.id]||{};if(!r.s)r.s='io'});saveDraft();renderKontrolle();return}
+ const pt=b.closest('.pt');if(!pt)return;const id=pt.dataset.p;
+ if(b.hasAttribute('data-xdel')){f.extra=f.extra.filter(x=>x.id!==id);delete f.res[id];saveDraft();renderKontrolle();return}
+ if(b.hasAttribute('data-showb')){pt.classList.toggle('open');if(pt.classList.contains('open'))pt.querySelector('[data-b]').focus();return}
+ if(b.dataset.s){const r=f.res[id]=f.res[id]||{};r.s=r.s===b.dataset.s?undefined:b.dataset.s;pt.querySelectorAll('.st button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===r.s));pt.classList.toggle('nio',r.s==='nio');if(r.s==='nio'&&!r.b){pt.classList.add('open')}refreshCounts(fi,pt.closest('details.mod'));saveDraft();return}
+ if(b.hasAttribute('data-pen'))openPen(fi,id);
+});
+
+/* ---------- Stift ---------- */
+let tool='pen',BW=3.5,penOnly=!!LS.get('penOnly');
+const toolsHtml=()=>`<div class="seg" role="group" aria-label="Werkzeug"><button data-tool="pen" aria-pressed="${tool==='pen'}">Stift</button><button data-tool="erase" aria-pressed="${tool==='erase'}">Radierer</button></div><div class="seg" role="group" aria-label="Strichstärke">${[['2','fein'],['3.5','mittel'],['6','dick']].map(([w,l])=>`<button data-w="${w}" aria-pressed="${+w===BW}">${l}</button>`).join('')}</div><button class="tog" data-penonly aria-pressed="${penOnly}" title="Finger und Handballen werden auf Schreibflächen ignoriert">Nur S Pen</button>`;
+function renderTools(){$$('[data-tools]').forEach(el=>el.innerHTML=toolsHtml())}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tool],[data-w],[data-penonly]');if(!b)return;if(b.dataset.tool)tool=b.dataset.tool;else if(b.dataset.w)BW=+b.dataset.w;else{penOnly=!penOnly;LS.set('penOnly',penOnly);toast(penOnly?'Nur S Pen: Finger werden auf Schreibflächen ignoriert':'Finger und Stift schreiben')}renderTools()});
+renderTools();
+function drawStrokes(ctx,strokes,sc,col){
+ const cv=ctx.canvas;ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
+ (strokes||[]).forEach(s=>{const p=s.p;if(p.length===3){ctx.beginPath();ctx.fillStyle=col;ctx.arc(p[0]*sc,p[1]*sc,s.w*sc*.6,0,7);ctx.fill();return}
+  for(let i=3;i<p.length;i+=3){ctx.beginPath();ctx.lineWidth=Math.max(.6,s.w*(.35+p[i+2]/100*1.3)*sc);ctx.moveTo(p[i-3]*sc,p[i-2]*sc);ctx.lineTo(p[i]*sc,p[i+1]*sc);ctx.stroke()}});
+}
+function makePad(cv,LW,get,set){
+ const ctx=cv.getContext('2d');let cur=null,sc=1;const INK='#23313d';
+ const draw=()=>drawStrokes(ctx,get(),sc,INK);
+ const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);sc=cv.width/LW;draw()};
+ const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*LW),Math.round((e.clientY-r.top)/r.width*LW)]};
+ const prs=e=>Math.round((e.pointerType==='pen'?(e.pressure||.5):.5)*100);
+ const erase=(x,y)=>{const s=get(),k=s.filter(st=>{for(let i=0;i<st.p.length;i+=3)if(Math.hypot(st.p[i]-x,st.p[i+1]-y)<14)return false;return true});if(k.length!==s.length){set(k);draw()}};
+ const isErase=e=>tool==='erase'||(e.pointerType==='pen'&&(e.buttons&34));
+ cv.addEventListener('pointerdown',e=>{if(penOnly&&e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);if(cur.erase){erase(x,y);continue}const p=cur.p,l=p.length;if(Math.hypot(p[l-3]-x,p[l-2]-y)<1.5)continue;p.push(x,y,prs(ev));ctx.strokeStyle=INK;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=Math.max(.6,cur.w*(.35+p[l+2]/100*1.3)*sc);ctx.moveTo(p[l-3]*sc,p[l-2]*sc);ctx.lineTo(x*sc,y*sc);ctx.stroke()}});
+ const end=()=>{if(!cur)return;cur=null;set(get());saveDraft();renderToc()};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const ro=new ResizeObserver(fit);ro.observe(cv);
+ return{ro,draw:fit,undo(){const s=get();s.pop();set(s);draw();saveDraft()},clear(){set([]);draw();saveDraft()}};
+}
+let penPt=null;
+const pads={
+ sigK:makePad($('#pSigK'),600,()=>draft?draft.sigK:[],v=>draft.sigK=v),
+ sigP:makePad($('#pSigP'),600,()=>draft?draft.sigP:[],v=>draft.sigP=v),
+ pt:makePad($('#pPt'),900,()=>penPt?(draft.forms[penPt.fi].res[penPt.id]?.h||[]):[],v=>{const f=draft.forms[penPt.fi],r=f.res[penPt.id]=f.res[penPt.id]||{};r.h=v})};
+let fsS=[],fsKey=null;
+pads.fs=makePad($('#pFs'),1000,()=>fsS,v=>fsS=v);
+function openSig(k){fsKey=k;fsS=[];$('#mSigT').textContent=k==='sigK'?'Unterschrift Kontrolleur':'Unterschrift kontrollierte Person / Objektverantwortlicher';$('#mSig').hidden=false;try{const r=document.documentElement.requestFullscreen?.();r&&r.catch&&r.catch(()=>{})}catch(e){}requestAnimationFrame(()=>pads.fs.draw())}
+function closeSig(){$('#mSig').hidden=true;fsKey=null;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function fitSig(st){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;st.forEach(s=>{for(let i=0;i<s.p.length;i+=3){x0=Math.min(x0,s.p[i]);x1=Math.max(x1,s.p[i]);y0=Math.min(y0,s.p[i+1]);y1=Math.max(y1,s.p[i+1])}});
+ const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),k=Math.min(560/bw,176/bh,1.6),ox=(600-bw*k)/2-x0*k,oy=(200-bh*k)/2-y0*k;
+ return st.map(s=>({w:s.w,p:s.p.map((v,i)=>i%3===0?Math.round(v*k+ox):i%3===1?Math.round(v*k+oy):v)}))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)openSig(b.dataset.fs)});
+$('#sigX').onclick=()=>pads.fs.clear();
+$('#sigCancel').onclick=closeSig;
+$('#sigOk').onclick=()=>{if(!fsS.length){toast('Bitte zuerst unterschreiben');return}draft[fsKey]=fitSig(fsS);pads[fsKey].draw();saveDraft();renderToc();closeSig();toast('Unterschrift übernommen')};
+function openPen(fi,id){penPt={fi,id};const f=draft.forms[fi],p=ptsOf(f).concat(f.cats.flatMap(c=>c.pts)).find(x=>x.id===id);$('#mPenS').textContent=p?p.t:'';$('#mPen').hidden=false;requestAnimationFrame(()=>pads.pt.draw())}
+$('#mPenOk').onclick=()=>{$('#mPen').hidden=true;penPt=null;renderKontrolle()};
+document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=e.target.closest('[data-clear]');const P=k=>pads[k]||dyn[k];if(u)P(u.dataset.undo)?.undo();if(c)P(c.dataset.clear)?.clear()});
+
+/* ---------- Aktionen ---------- */
+async function save(){
+ if(!draft)return;if(!draft.id)draft.id=uid('k_');const rec=clone(draft);rec.ts=Date.now();
+ if(mode==='db'){try{await db.doc(base+'/'+rec.id).set(rec);toast('Im Archiv gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}}
+ else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);toast('Auf diesem Gerät gespeichert')}
+ saveDraft();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='save')save();else if(a==='pdf'){if(draft)makePdf(draft)}else if(a==='new')location.hash='start';else if(a==='toc'){renderToc();$('#mToc').hidden=false}});
+
+/* ---------- Editor ---------- */
+function renderEditor(){
+ $('#edTypes').innerHTML=types.map((t,i)=>`<div class="card" data-t="${esc(t.id)}"><div class="small" style="font-weight:700;color:var(--acc)">Vordruck ${i+1}</div><div class="edh" style="margin-top:4px"><input aria-label="Name der Kontrollart" data-tn value="${esc(t.name)}"><span></span></div>
+  <div style="margin-top:10px"><label>Kurzbeschreibung</label><input data-td value="${esc(t.desc)}"></div>
+  <label class="cbx" style="margin-top:8px"><input type="checkbox" data-tp${t.pers?' checked':''}> Felder für eingesetztes Personal anzeigen</label>
+  <details class="sub"><summary>Module dieses Vordrucks (${t.mods.length})</summary><div class="mgrid">${mods.map(m=>`<label class="cbx"><input type="checkbox" data-tm="${esc(m.id)}"${t.mods.includes(m.id)?' checked':''}> ${esc(m.name)}</label>`).join('')}</div></details></div>`).join('');
+ $('#editor').innerHTML=mods.map((c,i)=>`<details class="card mod" data-c="${esc(c.id)}"><summary><h3>${esc(c.name)}</h3><span class="cnt">${c.pts.length} Punkte</span></summary><div class="mbody"><div class="edh"><input aria-label="Modulname" data-cn value="${esc(c.name)}"><div class="icons"><button data-cm="-1" aria-label="Modul nach oben"${i?'':' disabled'}>↑</button><button data-cm="1" aria-label="Modul nach unten"${i<mods.length-1?'':' disabled'}>↓</button><button data-cdel aria-label="Modul löschen">✕</button></div></div>
+ ${c.pts.map((p,j)=>`<div class="erow" data-p="${esc(p.id)}"><input aria-label="Prüfpunkt" data-pt value="${esc(p.t)}"><input aria-label="Rechtsbezug" placeholder="Rechtsbezug (optional)" data-pr value="${esc(p.r)}"><div class="icons"><button data-pm="-1" aria-label="nach oben"${j?'':' disabled'}>↑</button><button data-pm="1" aria-label="nach unten"${j<c.pts.length-1?'':' disabled'}>↓</button><button data-pdel aria-label="Prüfpunkt löschen">✕</button></div></div>`).join('')}
+ <button data-padd style="margin-top:10px">+ Prüfpunkt</button></div></details>`).join('');
+ openEd.forEach(id=>{const d=document.querySelector(`#editor [data-c="${id}"]`);if(d)d.open=true});
+}
+const openEd=new Set();
+$('#editor').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c)d.open?openEd.add(d.dataset.c):openEd.delete(d.dataset.c)},true);
+const tyOf=el=>types.find(t=>t.id===el.closest('[data-t]').dataset.t);
+$('#edTypes').addEventListener('input',e=>{const t=e.target,ty=tyOf(t);if(t.hasAttribute('data-tn'))ty.name=t.value;else if(t.hasAttribute('data-td'))ty.desc=t.value;else return;saveTpl()});
+$('#edTypes').addEventListener('change',e=>{const t=e.target,ty=tyOf(t);if(t.hasAttribute('data-tp'))ty.pers=t.checked;else if(t.dataset.tm){ty.mods=ty.mods.filter(x=>x!==t.dataset.tm);if(t.checked)ty.mods.push(t.dataset.tm);ty.mods.sort((a,b)=>mods.findIndex(m=>m.id===a)-mods.findIndex(m=>m.id===b));const s=t.closest('details').querySelector('summary');s.textContent=`Module dieses Vordrucks (${ty.mods.length})`}else return;saveTpl()});
+const cat=el=>mods.find(c=>c.id===el.closest('[data-c]').dataset.c);
+$('#editor').addEventListener('input',e=>{const t=e.target,c=cat(t);if(t.hasAttribute('data-cn')){c.name=t.value;t.closest('details').querySelector('summary h3').textContent=t.value}else{const p=c.pts.find(x=>x.id===t.closest('.erow').dataset.p);if(t.hasAttribute('data-pt'))p.t=t.value;else p.r=t.value}saveTpl()});
+$('#editor').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const c=cat(b),i=mods.indexOf(c);
+ if(b.dataset.cm){const j=i+ +b.dataset.cm;[mods[i],mods[j]]=[mods[j],mods[i]];saveTpl()}
+ else if(b.hasAttribute('data-cdel')){if(!(await ask('Modul löschen?',`„${c.name}“ mit ${c.pts.length} Prüfpunkten wird entfernt.`,'Löschen')))return;mods.splice(i,1);types.forEach(t=>t.mods=t.mods.filter(x=>x!==c.id));saveTpl(c.id)}
+ else if(b.hasAttribute('data-padd')){c.pts.push({id:uid('p'),t:'',r:''});saveTpl();renderEditor();const ins=$$(`#editor [data-c="${c.id}"] [data-pt]`);ins[ins.length-1]?.focus();return}
+ else{const pi=c.pts.findIndex(x=>x.id===b.closest('.erow').dataset.p);if(b.dataset.pm){const j=pi+ +b.dataset.pm;[c.pts[pi],c.pts[j]]=[c.pts[j],c.pts[pi]]}else if(b.hasAttribute('data-pdel'))c.pts.splice(pi,1);saveTpl()}
+ renderEditor()});
+$('#bAddCat').onclick=()=>{const c={id:uid('c'),name:'Neues Modul',order:mods.length,pts:[{id:uid('p'),t:'',r:''}]};mods.push(c);openEd.add(c.id);saveTpl();renderEditor();$$('[data-cn]').pop()?.select()};
+$('#bReset').onclick=async()=>{if(!(await ask('Grundliste wiederherstellen?','Deine eigenen Kontrollarten, Module und Prüfpunkte werden durch die Grundliste ersetzt.','Wiederherstellen')))return;const om=mods.map(c=>c.id),ot=types.map(t=>t.id);mods=defMods();types=defTypes();om.filter(id=>!mods.some(c=>c.id===id)).forEach(id=>saveTpl(id));ot.filter(id=>!types.some(t=>t.id===id)).forEach(id=>saveTpl(null,id));saveTpl();renderEditor();toast('Grundliste wiederhergestellt')};
+
+/* ---------- Archiv ---------- */
+async function loadArch(){
+ if(mode==='db'){try{const s=await db.collection(base).get();arch=s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_')).sort((a,b)=>b.ts-a.ts)}catch(e){$('#archiv').innerHTML='<p class="small">Archiv konnte nicht geladen werden.</p>';return}}
+ else arch=LS.get('arch')||[];
+ arch=arch.map(norm);renderArch();
+}
+const fmtD=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):(d||'');
+function renderArch(){
+ if(!arch.length){$('#archiv').innerHTML='<p class="small" style="margin:0">Noch keine Kontrolle gespeichert. Wähle unter „Start“ eine Kontrollart, fülle das Formular aus und tippe auf „Speichern“.</p>';return}
+ $('#archiv').innerHTML=`<table class="arch astack"><thead><tr><th>Datum</th><th>Kontrollart</th><th>Objekt</th><th style="text-align:right">Quote</th><th></th></tr></thead><tbody>${arch.map(a=>{const s=score(a),n=FL(a).length;return`<tr data-a="${esc(a.id)}"><td data-l="Datum" style="white-space:nowrap">${esc(fmtD(a.kopf.datum))}</td><td data-l="Kontrollart">${esc(a.forms[0].name)}${n>1?` <span class="small">+${n-1} Anlage${n>2?'n':''}</span>`:''}</td><td data-l="Objekt">${esc(a.kopf.objekt||'–')}</td><td class="n" data-l="Quote">${s.q==null?'–':s.q+' %'}</td><td><div class="act"><button data-open>Öffnen</button><button data-pdfa>PDF</button><button data-del aria-label="Löschen">✕</button></div></td></tr>`}).join('')}</tbody></table>`;
+}
+$('#archiv').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=arch.find(x=>x.id===b.closest('tr').dataset.a);
+ if(b.hasAttribute('data-open')){draft=clone(a);delete draft.ts;closed.clear();saveDraft();location.hash='kontrolle';toast('Kontrolle geöffnet')}
+ else if(b.hasAttribute('data-pdfa'))makePdf(a);
+ else if(b.hasAttribute('data-del')){if(!(await ask('Kontrolle löschen?',`Protokoll vom ${fmtD(a.kopf.datum)} (${a.kopf.objekt||'ohne Objekt'}) wird endgültig gelöscht.`,'Löschen')))return;
+  if(mode==='db'){try{await db.doc(base+'/'+a.id).delete()}catch(err){toast('Löschen fehlgeschlagen');return}}
+  arch=arch.filter(x=>x!==a);if(mode!=='db')LS.set('arch',arch);if(draft&&draft.id===a.id){draft.id=null;saveDraft()}renderArch()}});
+
+/* ---------- PDF ---------- */
+async function makePdf(rec){
+ rec=norm(rec);if(!window.jspdf){toast('PDF-Modul nicht geladen');return}
+ const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),M=12,PW=210,PH=297,CW=PW-2*M;let y=M;const s=score(rec);
+ const need=h=>{if(y+h>PH-M-6){d.addPage();y=M}};
+ const strokes=(st,x,yy,w,LW)=>{const sc=w/LW;d.setDrawColor(16,20,24);(st||[]).forEach(s=>{const p=s.p;if(p.length===3){d.setFillColor(16,20,24);d.circle(x+p[0]*sc,yy+p[1]*sc,Math.max(.1,s.w*sc*.6),'F');return}for(let i=3;i<p.length;i+=3){d.setLineWidth(Math.max(.1,s.w*(.35+p[i+2]/100*1.3)*sc));d.line(x+p[i-3]*sc,yy+p[i-2]*sc,x+p[i]*sc,yy+p[i+1]*sc)}})};
+ d.setLineCap('round');d.setLineJoin('round');
+ const fm=rec.firma||{};let hx=M;
+ if(fm.logo&&fm.lw){const h=14,w=Math.min(50,fm.lw/fm.lh*h);try{d.addImage(fm.logo,'JPEG',M,y,w,w/(fm.lw/fm.lh));hx=M+w+4}catch(e){}}
+ if(fm.name){d.setFont('helvetica','bold');d.setFontSize(11);d.text(d.splitTextToSize(fm.name,70),hx,y+5)}
+ if(fm.logo||fm.name)y+=17;
+ d.setFont('helvetica','bold');d.setFontSize(18);d.text('Kontrollprotokoll',M,y+6);d.setFontSize(10);d.setFont('helvetica','normal');d.text(`${fmtD(rec.kopf.datum)}  ${rec.kopf.von||''}${rec.kopf.bis?' – '+rec.kopf.bis:''} Uhr`,PW-M,y+6,{align:'right'});
+ y+=11;d.setFontSize(11);d.setFont('helvetica','bold');d.text(rec.forms[0].name,M,y+1);const an=FL(rec).slice(1);if(an.length){d.setFont('helvetica','normal');d.setFontSize(9);d.text('Anlagen: '+an.map(([f,i])=>i+'. '+f.name).join('; '),M,y+6);y+=5}
+ y+=4;d.setLineWidth(.5);d.line(M,y,PW-M,y);y+=5;
+ const pers=FL(rec).some(([f])=>f.pers),kv=KOPF.filter(k=>!['datum','von','bis'].includes(k[0])&&(!k[3]||pers));d.setFontSize(9);
+ for(let i=0;i<kv.length;i+=2){let h=5;[kv[i],kv[i+1]].forEach((k,j)=>{if(!k)return;const x=M+j*CW/2;d.setFont('helvetica','bold');d.text(k[1]+':',x,y);d.setFont('helvetica','normal');const t=d.splitTextToSize(String(rec.kopf[k[0]]||'–'),CW/2-40);d.text(t,x+38,y);h=Math.max(h,t.length*4+1)});y+=h}
+ y+=2;d.setLineWidth(.3);d.rect(M,y,CW,14);d.setFont('helvetica','bold');d.setFontSize(13);d.text(`Erfüllungsquote gesamt: ${s.q==null?'–':s.q+' %'}   ${s.u}`,M+3,y+6);d.setFont('helvetica','normal');d.setFontSize(9);d.text(`i.O.: ${s.a}    n.i.O.: ${s.b}    n.z.: ${s.n}    offen: ${s.o}`,M+3,y+11);y+=19;
+ const C1=96,C2=16,C3=CW-C1-C2;
+ const row=(f,p)=>{const r=f.res[p.id]||{};d.setFontSize(9);d.setFont('helvetica','normal');const t=d.splitTextToSize(p.t||'(ohne Text)',C1-2),rf=p.r?d.splitTextToSize(p.r,C1-2):[],bm=r.b?d.splitTextToSize(r.b,C3-2):[],hh=r.h&&r.h.length?C3/3:0;const h=Math.max(t.length*3.8+rf.length*3.4,bm.length*3.8+(hh?hh+1:0),4)+2.5;need(h);
+  d.text(t,M+1,y+3);if(rf.length){d.setFont('helvetica','italic');d.setFontSize(7.5);d.setTextColor(80);d.text(rf,M+1,y+3+t.length*3.8);d.setTextColor(0)}
+  d.setFont('helvetica','bold');d.setFontSize(9);d.text(r.s==='io'?'i.O.':r.s==='nio'?'n.i.O.':r.s==='nz'?'n.z.':'–',M+C1+1,y+3);d.setFont('helvetica','normal');if(bm.length)d.text(bm,M+C1+C2+1,y+3);
+  if(hh)strokes(r.h,M+C1+C2+1,y+1+bm.length*3.8,C3-2,900);y+=h;d.setDrawColor(200);d.setLineWidth(.15);d.line(M,y-1,PW-M,y-1)};
+ const bar=n=>{need(16);d.setFillColor(230,230,230);d.rect(M,y,CW,7,'F');d.setFont('helvetica','bold');d.setFontSize(10);d.text(n,M+2,y+5);d.setFontSize(8);d.text('Status',M+C1+1,y+5);d.text('Bemerkung',M+C1+C2+1,y+5);y+=9};
+ FL(rec).forEach(([f,i])=>{need(28);d.setFillColor(16,20,24);d.rect(M,y,CW,9,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(11);const fs=fin(scoreF(f));d.text((i?'Anlage '+i+': ':'')+f.name,M+2,y+6);d.setFontSize(9);d.text(fs.q==null?'':fs.q+' %',PW-M-2,y+6,{align:'right'});d.setTextColor(0);y+=12;
+  f.cats.filter(c=>c.on&&c.pts.length).forEach(c=>{bar(c.name);c.pts.forEach(p=>row(f,p));y+=3});
+  if(f.extra.length){bar('Zusätzliche Prüfpunkte');f.extra.forEach(p=>row(f,p));y+=3}
+  if(f.notiz.length){const nh=CW*.56;need(nh+8);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Handschriftliche Notizen',M,y+4);y+=6;d.setDrawColor(200);d.setLineWidth(.2);d.rect(M,y,CW,nh);strokes(f.notiz,M,y,CW,1000);y+=nh+5}});
+ need(22);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Maßnahmen',M,y+4);y+=7;d.setFont('helvetica','normal');d.setFontSize(9);const mt=d.splitTextToSize(rec.mass.text||'–',CW);need(mt.length*4+6);d.text(mt,M,y+3);y+=mt.length*4+2;d.text(`Frist: ${fmtD(rec.mass.frist)||'–'}    Verantwortlich: ${rec.mass.wer||'–'}`,M,y+3);y+=8;
+ need(58);const sw=(CW-10)/2,sh=sw/3;[['Kontrolleur',rec.sigK,rec.kopf.kontrolleur],['Kontrollierte Person / Objektverantwortlicher',rec.sigP,pers?rec.kopf.person:'']].forEach(([l,st,n],i)=>{const x=M+i*(sw+10);strokes(st,x,y,sw,600);d.setDrawColor(16,20,24);d.setLineWidth(.3);d.line(x,y+sh,x+sw,y+sh);d.setFontSize(8);d.setFont('helvetica','normal');d.text(d.splitTextToSize(`${l}${n?': '+n:''}`,sw),x,y+sh+4)});d.setFontSize(7);d.setTextColor(70);d.text(d.splitTextToSize('Hinweis zur Unterschrift: Die Unterschrift wird direkt auf dem Gerät erfasst und ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-VO). Ihr darf die Rechtswirkung und die Zulässigkeit als Beweismittel nicht allein deshalb abgesprochen werden, weil sie elektronisch vorliegt (Art. 25 Abs. 1 eIDAS-VO); das gilt auch für das daraus erstellte PDF. Verlangt ein Gesetz die Schriftform, ersetzt nur eine qualifizierte elektronische Signatur die eigenhändige Unterschrift (§ 126a BGB).',CW),M,y+sh+13);d.setTextColor(0);
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(90);d.text(`Kontrollprotokoll ${fmtD(rec.kopf.datum)} · ${rec.kopf.objekt||''}`,M,PH-6);d.text(`Seite ${i} von ${n}`,PW-M,PH-6,{align:'right'});d.setTextColor(0)}
+ const fn=`Kontrollprotokoll_${rec.kopf.datum||today()}_${(rec.kopf.objekt||'Objekt').replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'_').slice(0,40)}.pdf`;
+ const ok=await dlFile(fn,d.output('blob'));if(ok)toast('PDF gespeichert')
+}
+
+async function dlFile(name,blob){
+ if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});return true}}catch(err){toast(err&&err.code==='declined'?'Download abgebrochen':err&&err.code==='host_unavailable'?'Hier nicht möglich – bitte im Browser öffnen':'Datei konnte nicht gespeichert werden');return false}}
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
+$('#bBackup').onclick=async()=>{if(mode==='db')await loadArch();const data={app:'Kontrollprotokoll',stand:new Date().toISOString(),draft,arch:mode==='db'?arch:(LS.get('arch')||[]),mods,types};if(await dlFile(`Kontrollprotokoll_Sicherung_${today()}.json`,new Blob([JSON.stringify(data)],{type:'application/json'})))toast('Sicherung erstellt')};
+$('#fRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(err){toast('Datei ist keine gültige Sicherung');return}
+ if(!d||d.app!=='Kontrollprotokoll'){toast('Datei ist keine Sicherung dieser App');return}
+ if(!(await ask('Sicherung wiederherstellen?',`Formular und Prüfpunkte werden durch die Sicherung ersetzt, ${(d.arch||[]).length} Kontrollen werden ins Archiv übernommen.`,'Wiederherstellen')))return;
+ if(Array.isArray(d.mods)&&d.mods.length)mods=d.mods;if(Array.isArray(d.types)&&d.types.length)types=d.types;saveTpl();draft=d.draft?norm(d.draft):null;if(draft)saveDraft();
+ const list=(d.arch||[]).filter(a=>a&&String(a.id||'').startsWith('k_'));
+ if(mode==='db'){for(const a of list){try{await db.doc(base+'/'+a.id).set(a)}catch(err){}}}else{const cur=(LS.get('arch')||[]).filter(a=>!list.some(x=>x.id===a.id));LS.set('arch',list.concat(cur))}
+ toast('Sicherung wiederhergestellt');loadArch()};
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#bInstall').hidden=false});
+$('#bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('#bInstall').hidden=true};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ---------- Ansichten ---------- */
+const V=['start','kontrolle','pruefpunkte','archiv'];
+function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft)v='start';
+ V.forEach(k=>{$('#v-'+k).hidden=k!==v;if(k===v)$('#t-'+k).setAttribute('aria-current','page');else $('#t-'+k).removeAttribute('aria-current')});
+ if(mode==='wait'){if(v==='start')renderStart();return}
+ if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
+window.addEventListener('hashchange',route);route();init();
+}
+</script>
+</body>
+</html>
