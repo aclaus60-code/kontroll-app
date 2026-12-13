@@ -101,6 +101,10 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
  <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führst du durch?</h2><p>Wähle den passenden Vordruck. Weitere Formulare hängst du am Ende des Formulars an.</p></div>
  <div class="card resume" id="resume" hidden><span><b id="resumeH">Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
  <div class="types" id="types"></div>
+ <style>.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}.eb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:84px;border-radius:16px;border:1px solid transparent;background:var(--card);box-shadow:var(--sh)}.eb:hover{border-color:var(--bad)}.eb b{font-size:16px}.eb span{font-size:13px;color:var(--mut);font-weight:500}.eb i{font-style:normal;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-bottom:4px}.elist{display:grid;gap:8px;margin-top:12px}.eli{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--soft)}.eli span{font-size:13px;color:var(--mut)}</style>
+ <div class="hero" style="margin-top:30px"><h2 style="font-size:clamp(22px,3vw,28px)">Ereignis aufnehmen</h2><p>Unfall, Schaden, Einbruch und andere Vorfälle mit Fotos dokumentieren.</p></div>
+ <div class="egrid" id="eTypes"></div>
+ <div class="card" id="eRecent" style="margin-top:16px" hidden><h3>Letzte Ereignisberichte</h3><div class="elist" id="eRecentL"></div></div>
 </main>
 
 <style>
@@ -313,8 +317,30 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
  <datalist id="artListe"><option>Industrieobjekt / Werkschutz</option><option>Bürogebäude</option><option>Wohnanlage</option><option>Baustelle</option><option>Unterkunft</option><option>Einzelhandel</option><option>ÖPNV</option><option>Veranstaltung</option><option>Krankenhaus / Pflege</option><option>Sonstiges</option></datalist>
  <div class="btns"><button id="stNo">Abbrechen</button><button class="pri" id="stOk">Speichern</button></div>
 </div></div>
+<style>
+.eform{display:grid;gap:16px;padding-bottom:110px}
+.efg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.efg .wide{grid-column:1/-1}
+.ehint{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--accs);color:var(--ink);font-size:14px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.foto{display:flex;flex-direction:column;gap:6px}
+.foto .img{aspect-ratio:4/3;border-radius:12px;background:var(--soft) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:13px}
+.foto input{min-height:36px;font-size:14px;padding:6px 10px}
+.foto .fr2{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+.foto .fr2 button{min-height:30px;font-size:13px;padding:0 8px}
+.ebar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;justify-content:flex-end;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
+.ebar button{min-width:120px}
+@media(max-width:560px){.ebar button{flex:1;min-width:0}}
+</style>
+<main id="v-ereignis" class="wrap" hidden>
+ <div class="eform" id="eForm"></div>
+ <div class="ebar"><button data-eact="cancel">Zur Startseite</button><button data-eact="pdf">PDF</button><button class="pri" data-eact="save">Speichern</button></div>
+ <input type="file" id="eFotoIn" accept="image/*" capture="environment" multiple hidden>
+ <input type="file" id="eFotoGal" accept="image/*" multiple hidden>
+</main>
 <main id="v-archiv" class="wrap" hidden style="padding-bottom:40px">
  <div class="card"><h2>Gespeicherte Kontrollen</h2><div id="archiv" style="margin-top:10px"><p class="small">Lade …</p></div></div>
+ <div class="card" id="eArchCard" style="margin-top:16px"><h2>Ereignisberichte</h2><div id="eArch" style="margin-top:10px"></div></div>
  <div class="card" id="odCard" style="margin-top:16px"><h2>Abgleich über OneDrive</h2><p class="small" id="odStat" style="margin:4px 0 12px">Nicht verbunden.</p>
   <p class="small" style="margin:0 0 12px">Mit „Speichern“ abgelegte Kontrollen und deine Prüfpunkte liegen dann in OneDrive unter Kontroll_App/06_Daten und erscheinen auf allen angemeldeten Geräten im Archiv.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="odLogin">Mit Microsoft anmelden</button><button id="odSync" hidden>Jetzt abgleichen</button><button class="ghost" id="odOut" hidden>Abmelden</button></div></div>
@@ -561,7 +587,7 @@ function renderScore(){const st=status(draft);$$('[data-done]').forEach(c=>{c.ch
  $('#mq').textContent=q;$('#mu').textContent=s.u;$('#mc').textContent=`${s.done} von ${s.all} bewertet · n.i.O.: ${s.b}`;$('#mp').style.width=w;$('#bq').textContent=q;renderToc()}
 
 /* ---------- Start ---------- */
-function renderStart(){renderFristen();$('#qK').textContent=stamm.kunden.length+' angelegt';$('#qO').textContent=stamm.objekte.length+' angelegt';
+function renderStart(){renderFristen();renderEStart();$('#qK').textContent=stamm.kunden.length+' angelegt';$('#qO').textContent=stamm.objekte.length+' angelegt';
  $('#types').innerHTML=types.map((t,i)=>`<button class="type" data-type="${esc(t.id)}"><span class="no"><i>${i+1}</i>Vordruck ${i+1}</span><b>${esc(t.name)}</b><span class="d">${esc(t.desc)}</span><span class="m">${t.mods.map(id=>mods.find(m=>m.id===id)).filter(Boolean).map(m=>`<span>${esc(m.name)}</span>`).join('')||'<span>Eigene Prüfpunkte</span>'}</span></button>`).join('');
  const on=hasData(draft),st=on?status(draft).k:'open',fe=st==='done',na=st==='nach';$('#resume').hidden=!on;$('#resume').classList.toggle('fertig',fe);$('#resume').classList.toggle('nach',na);$('#resumeH').textContent=fe?'✓ Zuletzt abgeschlossen':na?statusText(draft):'Offenes Formular';$('#bResume').textContent=fe||na?'Ansehen':'Weiter ausfüllen';$('#bResume').className=fe||na?'':'pri';if(on)$('#resumeT').textContent=`${draft.forms[0].name}${draft.kopf.objekt?' · '+draft.kopf.objekt:''}`;
 }
@@ -676,10 +702,10 @@ function makePad(cv,LW,get,set,opt={}){
  const isErase=e=>tool==='erase'||(e.pointerType==='pen'&&(e.buttons&34));
  cv.addEventListener('pointerdown',e=>{if((penOnly||opt.pen)&&e.pointerType==='touch'){if(opt.pen&&!penOnly)toast('Hier bitte mit dem S Pen schreiben');return}e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);if(cur.erase){erase(x,y);continue}const p=cur.p,l=p.length;if(Math.hypot(p[l-3]-x,p[l-2]-y)<1.5)continue;p.push(x,y,prs(ev));ctx.strokeStyle=INK;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=Math.max(.6,cur.w*(.35+p[l+2]/100*1.3)*sc);ctx.moveTo(p[l-3]*sc,p[l-2]*sc);ctx.lineTo(x*sc,y*sc);ctx.stroke()}});
- const end=()=>{if(!cur)return;cur=null;set(get());saveDraft();renderToc()};
+ const sv=()=>(opt.save||saveDraft)();const end=()=>{if(!cur)return;cur=null;set(get());sv();renderToc()};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  const ro=new ResizeObserver(fit);ro.observe(cv);
- return{ro,draw:fit,undo(){const s=get();s.pop();set(s);draw();saveDraft()},clear(){set([]);draw();saveDraft()}};
+ return{ro,draw:fit,undo(){const s=get();s.pop();set(s);draw();sv()},clear(){set([]);draw();sv()}};
 }
 let penPt=null;
 const pads={
@@ -688,18 +714,19 @@ const pads={
  pt:makePad($('#pPt'),900,()=>penPt?(draft.forms[penPt.fi].res[penPt.id]?.h||[]):[],v=>{const f=draft.forms[penPt.fi],r=f.res[penPt.id]=f.res[penPt.id]||{};r.h=v},{pen:true})};
 let fsS=[],fsKey=null;
 pads.fs=makePad($('#pFs'),1000,()=>fsS,v=>fsS=v);
-function openSig(k){fsKey=k;fsS=[];$('#mSigT').textContent=k==='sigK'?'Unterschrift Kontrolleur':'Unterschrift kontrollierte Person / Objektverantwortlicher';$('#mSig').hidden=false;try{const r=document.documentElement.requestFullscreen?.();r&&r.catch&&r.catch(()=>{})}catch(e){}requestAnimationFrame(()=>pads.fs.draw())}
+let fsObj=null;
+function openSig(k,obj,title){fsKey=k;fsObj=obj||null;fsS=[];$('#mSigT').textContent=title||(k==='sigK'?'Unterschrift Kontrolleur':'Unterschrift kontrollierte Person / Objektverantwortlicher');$('#mSig').hidden=false;try{const r=document.documentElement.requestFullscreen?.();r&&r.catch&&r.catch(()=>{})}catch(e){}requestAnimationFrame(()=>pads.fs.draw())}
 function closeSig(){$('#mSig').hidden=true;fsKey=null;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function fitSig(st){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;st.forEach(s=>{for(let i=0;i<s.p.length;i+=3){x0=Math.min(x0,s.p[i]);x1=Math.max(x1,s.p[i]);y0=Math.min(y0,s.p[i+1]);y1=Math.max(y1,s.p[i+1])}});
  const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),k=Math.min(560/bw,176/bh,1.6),ox=(600-bw*k)/2-x0*k,oy=(200-bh*k)/2-y0*k;
  return st.map(s=>({w:s.w,p:s.p.map((v,i)=>i%3===0?Math.round(v*k+ox):i%3===1?Math.round(v*k+oy):v)}))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)openSig(b.dataset.fs)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)openSig(b.dataset.fs);const be=e.target.closest('[data-efs]');if(be&&edraft)openSig(be.dataset.efs,edraft,be.dataset.efs==='sigK'?'Unterschrift aufnehmende Person':'Unterschrift meldende / beteiligte Person')});
 $('#sigX').onclick=()=>pads.fs.clear();
 $('#sigCancel').onclick=closeSig;
-$('#sigOk').onclick=()=>{if(!fsS.length){toast('Bitte zuerst unterschreiben');return}draft[fsKey]=fitSig(fsS);pads[fsKey].draw();saveDraft();renderToc();closeSig();toast('Unterschrift übernommen')};
+$('#sigOk').onclick=()=>{if(!fsS.length){toast('Bitte zuerst unterschreiben');return}if(fsObj){fsObj[fsKey]=fitSig(fsS);saveE();epads['e'+fsKey]?.draw()}else{draft[fsKey]=fitSig(fsS);pads[fsKey].draw();saveDraft();renderToc()}closeSig();toast('Unterschrift übernommen')};
 function openPen(fi,id){penPt={fi,id};const f=draft.forms[fi],p=ptsOf(f).concat(f.cats.flatMap(c=>c.pts)).find(x=>x.id===id);$('#mPenS').textContent=p?p.t:'';$('#mPen').hidden=false;requestAnimationFrame(()=>pads.pt.draw())}
 $('#mPenOk').onclick=()=>{$('#mPen').hidden=true;penPt=null;renderKontrolle()};
-document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=e.target.closest('[data-clear]');const P=k=>pads[k]||dyn[k];if(u)P(u.dataset.undo)?.undo();if(c)P(c.dataset.clear)?.clear()});
+document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=e.target.closest('[data-clear]');const P=k=>pads[k]||dyn[k]||epads[k];if(u)P(u.dataset.undo)?.undo();if(c)P(c.dataset.clear)?.clear()});
 
 /* ---------- Aktionen ---------- */
 function resetDraft(){if(draft){LS.set('lastK',{k:draft.kopf.kontrolleur||'',f:draft.firma,t:draft.forms[0].type})}clearTimeout(dT);draft=null;LS.del('draft');closed.clear();if(mode==='db')db.doc(base+'/entwurf').delete().catch(()=>{})}
@@ -763,6 +790,7 @@ $('#archiv').addEventListener('click',async e=>{const b=e.target.closest('button
 
 /* ---------- PDF ---------- */
 async function buildPdf(rec){
+ if(rec&&rec.kind==='ereignis')return buildEPdf(rec);
  rec=norm(rec);if(!window.jspdf){toast('PDF-Modul nicht geladen');return}
  const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),M=12,PW=210,PH=297,CW=PW-2*M;let y=M;const s=score(rec);
  const need=h=>{if(y+h>PH-M-6){d.addPage();y=M}};
@@ -822,12 +850,12 @@ async function makePdf(rec){const r=await buildPdf(rec);if(r&&await dlFile(r.fn,
 let outRec=null,outPdf=null,outQ=[],outDone={};
 let outFromDraft=false;
 function openOut(rec){outFromDraft=rec===draft;outRec=rec;outPdf=null;const sel=LS.get('outSel')||['save'];$$('#mOut .opt input').forEach(i=>i.checked=sel.includes(i.value));
- $('#o-to').value=LS.get('mailTo')||'';$('#o-sub').value=`Kontrollprotokoll ${fmtD(rec.kopf.datum)}${rec.kopf.objekt?' – '+rec.kopf.objekt:''}`;$('#o-txt').value=LS.get('mailTxt')||'Guten Tag,\n\nanbei das Kontrollprotokoll als PDF.\n\nMit freundlichen Grüßen';
+ $('#o-to').value=LS.get('mailTo')||'';$('#o-sub').value=`${rec.kind==='ereignis'?'Ereignisbericht '+(EA[rec.art]||{n:''}).n:'Kontrollprotokoll'} ${fmtD(rec.kopf.datum)}${rec.kopf.objekt?' – '+rec.kopf.objekt:''}`;$('#o-txt').value=LS.get('mailTxt')||'Guten Tag,\n\nanbei das Kontrollprotokoll als PDF.\n\nMit freundlichen Grüßen';
  mailVis();$('#outSel').hidden=false;$('#outRun').hidden=true;$('#mOut').hidden=false}
 function mailVis(){$('#mailF').hidden=!$('#mOut .opt input[value=mail]').checked}
 $('#mOut').addEventListener('change',e=>{if(e.target.matches('.opt input'))mailVis()});
 $('#outNo').onclick=()=>{$('#mOut').hidden=true};
-function outFinish(){if($('#mOut').hidden)return;$('#mOut').hidden=true;if(outFromDraft&&draft&&outRec===draft){outFromDraft=false;save(true)}}
+function outFinish(){if($('#mOut').hidden)return;$('#mOut').hidden=true;if(outFromDraft&&draft&&outRec===draft){outFromDraft=false;save(true)}else if(edraft&&outRec===edraft){saveEreignis(true)}}
 $('#outClose').onclick=outFinish;
 $('#outGo').onclick=async()=>{const sel=$$('#mOut .opt input').filter(i=>i.checked).map(i=>i.value);if(!sel.length){toast('Bitte mindestens eine Möglichkeit wählen');return}
  LS.set('outSel',sel);LS.set('mailTo',$('#o-to').value.trim());LS.set('mailTxt',$('#o-txt').value);
@@ -882,8 +910,8 @@ const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'ht
   if(!fragen){odStatus('Anmeldung abgelaufen – bitte neu anmelden');return null}
   if(!(await ask('Microsoft-Anmeldung','Die Anmeldung für den OneDrive-Abgleich ist abgelaufen (spätestens nach 24 Stunden). Ein Tipp genügt, meist ohne Passwort.','Anmelden'))||!(await MS.anmelden()))return null;
   return(MS.tok()||{}).access||null},
- async api(method,pfad,body,fragen=true){for(let v=0;v<3;v++){const tk=await MS.token(fragen);if(!tk)throw new Error('nicht angemeldet');
-  const r=await fetch(MS.GRAPH+pfad,{method,headers:Object.assign({Authorization:'Bearer '+tk},body!=null?{'Content-Type':'application/json'}:{}),body:body!=null?body:undefined});
+ async api(method,pfad,body,fragen=true,ctype){for(let v=0;v<3;v++){const tk=await MS.token(fragen);if(!tk)throw new Error('nicht angemeldet');
+  const r=await fetch(MS.GRAPH+pfad,{method,headers:Object.assign({Authorization:'Bearer '+tk},body!=null?{'Content-Type':ctype||'application/json'}:{}),body:body!=null?body:undefined});
   if(r.status===401&&v===0){const t=MS.tok();if(t){t.exp=0;MS.ls(MS.K_TOKEN,t)}continue}
   if(r.status===429||r.status===503){await new Promise(x=>setTimeout(x,1000*(+r.headers.get('Retry-After')||2)));continue}
   if(r.status===204)return{};const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||('Fehler '+r.status));e.status=r.status;throw e}return j}
@@ -914,6 +942,7 @@ async function odSync(fragen){if(!MS.bereit()||odBusy)return false;odBusy=true;o
    const i=loc.findIndex(a=>a.id===rec.id);if(i<0)loc.push(rec);else if((rec.ts||0)>=(loc[i].ts||0))loc[i]=rec;cache[id]=lm}
   loc=loc.filter(a=>!(cache[a.id]&&!seen.has(a.id)));Object.keys(cache).forEach(k=>{if(!seen.has(k))delete cache[k]});
   for(const a of loc)if(!seen.has(a.id)){try{await odPutRec(a)}catch(e){}}
+  await odPullE(fragen);
   loc.sort((a,b)=>(b.ts||0)-(a.ts||0));LS.set('arch',loc);LS.set('odcache',cache);LS.set('odLast',Date.now());renderOd();if(!location.hash||location.hash==='#start')renderStart();return true}
  catch(e){odStatus('Abgleich fehlgeschlagen: '+e.message);return false}finally{odBusy=false}}
 $('#odLogin').onclick=()=>MS.anmelden();
@@ -956,6 +985,113 @@ document.addEventListener('click',async e=>{const n=e.target.closest('[data-neu]
  if(!(await ask(v==='kunden'?'Kunde löschen?':'Objekt löschen?',`„${v==='kunden'?x.firma:x.name}“ wird entfernt. Bereits gespeicherte Kontrollen bleiben unverändert.`,'Löschen')))return;
  stamm[v]=stamm[v].filter(y=>y!==x);if(v==='kunden')stamm.objekte.forEach(o=>{if(o.kunde===x.id)o.kunde=''});saveStamm();renderStamm(v)});
 
+/* ---------- Ereignisberichte ---------- */
+const EA={unfall:{n:'Unfall',d:'Verkehrs- oder Sachunfall',f:[['fahrzeuge','Beteiligte Fahrzeuge / Kennzeichen','area'],['verletzte','Verletzte Personen','area'],['polizeiAz','Polizei – Dienststelle / Aktenzeichen']]},
+ arbeitsunfall:{n:'Arbeitsunfall',d:'Verletzung bei der Arbeit',f:[['vPerson','Verletzte Person (Name, Firma)'],['verletzung','Art der Verletzung / Körperteil','area'],['ersteHilfe','Erste Hilfe geleistet durch'],['verbleib','Verbleib (Arbeit fortgesetzt, Arzt, Krankenhaus, Rettungsdienst)'],['verbandbuch','Eintrag ins Verbandbuch erfolgt','check']],hint:'Unfallanzeige an den Unfallversicherungsträger, wenn die verletzte Person mehr als drei Tage arbeitsunfähig ist (§ 193 Abs. 1 SGB VII).'},
+ schaden:{n:'Schadensmeldung',d:'Sach- oder Gebäudeschaden',f:[['schadensart','Schadensart'],['betroffen','Betroffene Sache / Bereich','area'],['verursacher','Verursacher (falls bekannt)'],['hoehe','Geschätzte Schadenshöhe']]},
+ einbruch:{n:'Einbruch',d:'Einbruch oder Einbruchmeldung',f:[['einstieg','Einstiegsstelle / Art des Eindringens','area'],['entwendet','Entwendete oder beschädigte Gegenstände','area'],['tatort','Tatort gesichert, nichts verändert','check'],['polizeiAz','Polizei – Dienststelle / Aktenzeichen']]},
+ brand:{n:'Brand- / Alarmmeldung',d:'BMA, Brand, technischer Alarm',f:[['ausloeser','Melder / Auslösegrund','area'],['bma','Meldergruppe / Melder-Nr.'],['fw','Feuerwehr – Einsatznummer / Rückmeldung']]},
+ sonst:{n:'Sonstiges Ereignis',d:'Alle anderen Vorfälle',f:[]}};
+const EK=[['datum','Datum','date'],['zeit','Uhrzeit','time'],['objekt','Objekt / Standort','obj'],['adresse','Adresse'],['auftraggeber','Auftraggeber','kunde'],['ort','Genauer Ort im Objekt'],['aufnehmer','Aufgenommen von'],['melder','Meldende Person'],
+ ['beteiligte','Beteiligte Personen','area'],['zeugen','Zeugen','area'],['hergang','Sachverhalt / Hergang','big'],['massn','Getroffene Erstmaßnahmen','area']];
+const VS=['Polizei (110)','Feuerwehr / Rettungsdienst (112)','Auftraggeber','Objektleiter','Leitstelle / Einsatzleitung'];
+let edraft=LS.get('edraft'),epads={};
+function saveE(){if(edraft)LS.set('edraft',edraft)}
+const eList=()=>LS.get('ereig')||[];
+const safe=s=>String(s||'').normalize('NFC').replace(/[\\/:*?"<>|#%{}~&]+/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+function eOrdner(r){if(r.ordner)return r.ordner;const k=r.kopf;return(`${k.datum||today()}_${(k.zeit||'0000').replace(':','')}_${safe(EA[r.art]?.n||'Ereignis')}${k.objekt?'_'+safe(k.objekt):''}`).slice(0,90)}
+const fotoName=(r,f)=>`${eOrdner(r)}_Foto_${String(f.nr).padStart(2,'0')}.jpg`;
+/* Fotos lokal in IndexedDB */
+let idbP=null;const idb=()=>idbP||(idbP=new Promise((res,rej)=>{try{const q=indexedDB.open('kontrolle-fotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}));
+async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function idbDel(k){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}
+async function fotoBlob(r,f){let b=await idbGet(f.id);if(b)return b;if(f.up&&MS.bereit()){try{const m=await MS.api('GET',`/me/drive/root:/Kontroll_App/07_Ereignisse/${encodeURIComponent(eOrdner(r))}/${encodeURIComponent(fotoName(r,f))}`,null,false);const x=await fetch(m['@microsoft.graph.downloadUrl']);if(x.ok){b=await x.blob();await idbPut(f.id,b);return b}}catch(e){}}return null}
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(res,'image/jpeg',.82))}finally{URL.revokeObjectURL(url)}}
+function newE(art){const l=LS.get('lastK')||{};return{kind:'ereignis',id:null,art,kopf:{datum:today(),zeit:nowT(),aufnehmer:l.k||''},verst:{},fotos:[],fotoNr:0,notiz:[],sigK:[],sigM:[],firma:l.f?clone(l.f):{name:'',logo:''}}}
+function renderEStart(){$('#eTypes').innerHTML=Object.entries(EA).map(([k,a])=>`<button class="eb" data-enew="${k}"><i></i><b>${esc(a.n)}</b><span>${esc(a.d)}</span></button>`).join('');
+ const l=eList().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,3),open=edraft&&(edraft.kopf.hergang||edraft.fotos.length||edraft.kopf.objekt);
+ $('#eRecent').hidden=!l.length&&!open;$('#eRecentL').innerHTML=(open?`<div class="eli" style="background:var(--yel);color:var(--yink)"><div><b>Offen: ${esc(EA[edraft.art]?.n||'')}</b><br><span style="color:inherit">${esc(edraft.kopf.objekt||'ohne Objekt')} · ${esc(fmtD(edraft.kopf.datum))}</span></div><button class="pri" data-eopen="__d">Weiter</button></div>`:'')+l.map(r=>`<div class="eli"><div><b>${esc(EA[r.art]?.n||'Ereignis')}</b> · ${esc(r.kopf.objekt||'ohne Objekt')}<br><span>${esc(fmtD(r.kopf.datum))} ${esc(r.kopf.zeit||'')} · ${r.fotos.length} Foto${r.fotos.length===1?'':'s'}</span></div><button data-eopen="${esc(r.id)}">Öffnen</button></div>`).join('')}
+function renderEArch(){const l=eList().sort((a,b)=>(b.ts||0)-(a.ts||0));$('#eArch').innerHTML=l.length?`<table class="arch astack"><thead><tr><th>Datum</th><th>Art</th><th>Objekt</th><th>Fotos</th><th></th></tr></thead><tbody>${l.map(r=>`<tr data-eid="${esc(r.id)}"><td data-l="Datum" style="white-space:nowrap">${esc(fmtD(r.kopf.datum))} ${esc(r.kopf.zeit||'')}</td><td data-l="Art">${esc(EA[r.art]?.n||'Ereignis')}</td><td data-l="Objekt">${esc(r.kopf.objekt||'–')}</td><td data-l="Fotos" class="n">${r.fotos.length}</td><td><div class="act"><button data-eopen="${esc(r.id)}">Öffnen</button><button data-epdf>PDF</button><button data-edel aria-label="Löschen">✕</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="small" style="margin:0">Noch keine Ereignisberichte gespeichert.</p>'}
+document.addEventListener('click',async e=>{const n=e.target.closest('[data-enew]');if(n){if(edraft&&(edraft.kopf.hergang||edraft.fotos.length)&&!(await ask('Neues Ereignis aufnehmen?','Der offene Ereignisbericht wird verworfen. Gespeicherte Berichte bleiben erhalten.','Neu aufnehmen')))return;
+  if(edraft&&!edraft.id)edraft.fotos.forEach(f=>idbDel(f.id));edraft=newE(n.dataset.enew);saveE();location.hash='ereignis';scrollTo(0,0);return}
+ const o=e.target.closest('[data-eopen]');if(o){if(o.dataset.eopen!=='__d'){const r=eList().find(x=>x.id===o.dataset.eopen);if(!r)return;edraft=clone(r);saveE()}location.hash='ereignis';scrollTo(0,0);return}
+ const p=e.target.closest('[data-epdf]');if(p){const r=eList().find(x=>x.id===p.closest('[data-eid]').dataset.eid);if(r)openOut(r);return}
+ const dl=e.target.closest('[data-edel]');if(dl){const r=eList().find(x=>x.id===dl.closest('[data-eid]').dataset.eid);if(!r)return;if(!(await ask('Ereignisbericht löschen?',`${EA[r.art]?.n||'Ereignis'} vom ${fmtD(r.kopf.datum)} wird aus der App entfernt. Der Ordner mit Fotos und PDF in OneDrive bleibt erhalten.`,'Löschen')))return;
+  LS.set('ereig',eList().filter(x=>x.id!==r.id));if(MS.bereit())MS.api('DELETE',`${OD}/Ereignisse/${encodeURIComponent(r.id)}.json`).catch(()=>{});renderEArch();toast('Gelöscht')}});
+function eFeld([k,l,t]){const v=edraft.kopf[k];
+ if(t==='obj'||t==='kunde'){const list=t==='obj'?stamm.objekte:stamm.kunden;if(list.length){const idk=t==='obj'?'objektId':'kundeId',nm=x=>t==='obj'?x.name:x.firma;return`<div><label for="e-${k}">${l}</label><select id="e-${k}" data-esel="${t}"><option value="">– bitte wählen –</option>${list.slice().sort((a,b)=>nm(a).localeCompare(nm(b))).map(x=>`<option value="${esc(x.id)}"${x.id===edraft.kopf[idk]?' selected':''}>${esc(nm(x))}</option>`).join('')}${v&&!list.some(x=>x.id===edraft.kopf[idk])?`<option selected value="">${esc(v)}</option>`:''}</select></div>`}t=''}
+ if(t==='check')return`<label class="cbx wide"><input type="checkbox" data-e="${k}"${v?' checked':''}> ${l}</label>`;
+ if(t==='area'||t==='big')return`<div class="wide"><label for="e-${k}">${l}</label><textarea id="e-${k}" data-e="${k}" rows="${t==='big'?6:3}">${esc(v)}</textarea></div>`;
+ return`<div><label for="e-${k}">${l}</label><input id="e-${k}" data-e="${k}" type="${t||'text'}" value="${esc(v)}"></div>`}
+function renderEreignis(){if(!edraft)return;const a=EA[edraft.art]||EA.sonst;Object.values(epads).forEach(x=>x.ro.disconnect());epads={};
+ $('#eForm').innerHTML=`<section class="card"><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;margin-top:4px"><h2 style="font-size:clamp(22px,3vw,28px)">Ereignisbericht</h2><select id="eArt" style="width:auto;font-weight:700;background:var(--badt);color:var(--bad);border-color:transparent">${Object.entries(EA).map(([k,x])=>`<option value="${k}"${k===edraft.art?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>${edraft.id?`<p class="small" style="margin:6px 0 0">OneDrive-Ordner: Kontroll_App/07_Ereignisse/${esc(eOrdner(edraft))}</p>`:''}
+  <div class="efg">${EK.slice(0,8).map(eFeld).join('')}</div></section>
+  <section class="card"><h2>Personen und Sachverhalt</h2><div class="efg">${EK.slice(8).map(eFeld).join('')}</div></section>
+  ${a.f.length?`<section class="card"><h2>Angaben: ${esc(a.n)}</h2><div class="efg">${a.f.map(eFeld).join('')}</div>${a.hint?`<div class="ehint">${esc(a.hint)}</div>`:''}</section>`:''}
+  <section class="card"><h2>Verständigt</h2><div class="efg">${VS.map((s,i)=>`<label class="cbx"><input type="checkbox" data-ev="${i}"${edraft.verst[i]?' checked':''}> ${esc(s)}</label>`).join('')}<div class="wide"><label for="e-verstzeit">Uhrzeiten / Rückmeldungen</label><input id="e-verstzeit" data-e="verstzeit" value="${esc(edraft.kopf.verstzeit)}"></div></div></section>
+  <section class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2>Fotos (${edraft.fotos.length})</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-ecam>Foto aufnehmen</button><button data-egal>Aus Galerie</button></div></div>
+   <div class="fotos">${edraft.fotos.map(f=>`<div class="foto" data-fid="${esc(f.id)}"><div class="img" data-fimg>lädt …</div><input placeholder="Beschreibung" data-fcap value="${esc(f.cap)}"><div class="fr2"><span>Foto ${String(f.nr).padStart(2,'0')}${f.up?' · in OneDrive':''}</span><button class="ghost" data-fdel>Entfernen</button></div></div>`).join('')}</div>${edraft.fotos.length?'':'<p class="small" style="margin:10px 0 0">Noch keine Fotos.</p>'}</section>
+  <section class="card"><h2>Skizze / Notizen</h2><div class="pad lined" style="aspect-ratio:1000/560;margin-top:12px"><canvas id="eNotiz"></canvas></div><div class="padbar"><span class="small">Mit S Pen schreiben oder zeichnen</span><span><button class="ghost" data-undo="eNotiz">Rückgängig</button><button class="ghost" data-clear="eNotiz">Leeren</button></span></div></section>
+  <section class="card"><h2>Unterschriften</h2><div class="pads" style="margin-top:12px">${[['sigK','Aufgenommen von'],['sigM','Meldende / beteiligte Person']].map(([k,l])=>`<div><div class="pad" style="aspect-ratio:3/1"><canvas id="e${k}"></canvas></div><div class="padbar"><span class="small">${l}</span><span><button class="pri fsb" data-efs="${k}">⛶ Vollbild</button><button class="ghost" data-undo="e${k}">Rückgängig</button><button class="ghost" data-clear="e${k}">Leeren</button></span></div></div>`).join('')}</div></section>`;
+ epads.eNotiz=makePad($('#eNotiz'),1000,()=>edraft?edraft.notiz:[],v=>edraft.notiz=v,{save:saveE});
+ ['sigK','sigM'].forEach(k=>epads['e'+k]=makePad($('#e'+k),600,()=>edraft?edraft[k]:[],v=>edraft[k]=v,{save:saveE}));
+ edraft.fotos.forEach(async f=>{const el=document.querySelector(`[data-fid="${f.id}"] [data-fimg]`);const b=await fotoBlob(edraft,f);if(!el)return;if(b){el.style.backgroundImage=`url(${URL.createObjectURL(b)})`;el.textContent=''}else el.textContent='nicht auf diesem Gerät'})}
+$('#eForm').addEventListener('input',e=>{const t=e.target;if(!edraft)return;if(t.dataset.e){edraft.kopf[t.dataset.e]=t.type==='checkbox'?t.checked:t.value;saveE()}
+ else if(t.dataset.ev!=null){edraft.verst[t.dataset.ev]=t.checked;saveE()}
+ else if(t.hasAttribute('data-fcap')){const f=edraft.fotos.find(x=>x.id===t.closest('[data-fid]').dataset.fid);if(f){f.cap=t.value;saveE()}}});
+$('#eForm').addEventListener('change',e=>{const t=e.target;if(!edraft)return;if(t.id==='eArt'){edraft.art=t.value;saveE();renderEreignis();return}
+ if(t.dataset.esel){const ob=t.dataset.esel==='obj',v=t.value;if(ob){const o=stamm.objekte.find(x=>x.id===v);edraft.kopf.objektId=v;edraft.kopf.objekt=o?o.name:'';if(o){edraft.kopf.adresse=o.adresse||'';const k=stamm.kunden.find(x=>x.id===o.kunde);if(k){edraft.kopf.kundeId=k.id;edraft.kopf.auftraggeber=k.firma}}}else{const k=stamm.kunden.find(x=>x.id===v);edraft.kopf.kundeId=v;edraft.kopf.auftraggeber=k?k.firma:''}saveE();renderEreignis()}});
+$('#eForm').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!edraft)return;
+ if(b.hasAttribute('data-ecam'))$('#eFotoIn').click();else if(b.hasAttribute('data-egal'))$('#eFotoGal').click();
+ else if(b.hasAttribute('data-fdel')){const f=edraft.fotos.find(x=>x.id===b.closest('[data-fid]').dataset.fid);if(!f||!(await ask('Foto entfernen?',`Foto ${String(f.nr).padStart(2,'0')} wird aus dem Bericht entfernt${f.up?' und in OneDrive gelöscht':''}.`,'Entfernen')))return;
+  if(f.up&&MS.bereit())MS.api('DELETE',`/me/drive/root:/Kontroll_App/07_Ereignisse/${encodeURIComponent(eOrdner(edraft))}/${encodeURIComponent(fotoName(edraft,f))}`).catch(()=>{});edraft.fotos=edraft.fotos.filter(x=>x!==f);idbDel(f.id);saveE();renderEreignis()}});
+async function addFotos(files){if(!edraft||!files.length)return;let n=0;for(const file of files){try{const b=await shrink(file);const id=uid('f');await idbPut(id,b);edraft.fotos.push({id,nr:++edraft.fotoNr,cap:'',up:false});n++}catch(e){toast('Foto konnte nicht gespeichert werden')}}saveE();renderEreignis();if(n)toast(n+' Foto'+(n>1?'s':'')+' hinzugefügt')}
+$('#eFotoIn').onchange=e=>{addFotos([...e.target.files]);e.target.value=''};$('#eFotoGal').onchange=e=>{addFotos([...e.target.files]);e.target.value=''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eact]');if(!b||!edraft)return;const a=b.dataset.eact;if(a==='cancel'){location.hash='start';return}if(a==='save')saveEreignis(true);else if(a==='pdf')openOut(edraft)});
+async function odPut(path,blob,ctype){if(blob.size<3.5e6)return MS.api('PUT',path+':/content',blob,true,ctype);
+ const s=await MS.api('POST',path+':/createUploadSession',JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}}));const r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes 0-${blob.size-1}/${blob.size}`},body:blob});if(!r.ok)throw new Error('Upload fehlgeschlagen ('+r.status+')')}
+async function saveEreignis(leave){if(!edraft)return;if(!edraft.id){edraft.id=uid('e_')}edraft.ordner=eOrdner(edraft);edraft.ts=Date.now();
+ const put=r=>{const l=eList().filter(x=>x.id!==r.id);l.push(clone(r));LS.set('ereig',l)};put(edraft);
+ if(MS.bereit()){const dir=`/me/drive/root:/Kontroll_App/07_Ereignisse/${encodeURIComponent(edraft.ordner)}`;try{
+   const offen=edraft.fotos.filter(f=>!f.up);let i=0;for(const f of offen){toast(`Lade Fotos nach OneDrive … ${++i}/${offen.length}`);const b=await idbGet(f.id);if(b){await odPut(`${dir}/${encodeURIComponent(fotoName(edraft,f))}`,b,'image/jpeg');f.up=true}}
+   const js=JSON.stringify(edraft);await MS.api('PUT',`${OD}/Ereignisse/${encodeURIComponent(edraft.id)}.json:/content`,js);await MS.api('PUT',`${dir}/${encodeURIComponent(edraft.ordner+'_Bericht.json')}:/content`,js);
+   const pdf=await buildEPdf(edraft);if(pdf)await odPut(`${dir}/${encodeURIComponent(edraft.ordner+'_Bericht.pdf')}`,pdf.blob,'application/pdf');
+   put(edraft);toast('Gespeichert – OneDrive: 07_Ereignisse/'+edraft.ordner)}catch(e){toast('Lokal gespeichert – OneDrive: '+e.message)}}
+ else toast(inClaude?'Gespeichert (Fotos nur auf diesem Gerät)':'Auf diesem Gerät gespeichert – für OneDrive im Archiv anmelden');
+ if(leave){edraft=null;LS.del('edraft');location.hash='start';scrollTo(0,0)}else saveE()}
+async function odPullE(fragen){let items=[];try{const j=await MS.api('GET',`${OD}/Ereignisse:/children?$top=500`,null,fragen);items=j.value||[]}catch(e){if(e.status!==404)throw e;return}
+ const cache=LS.get('odcacheE')||{},seen=new Set();let loc=eList();
+ for(const it of items){if(!/\.json$/i.test(it.name))continue;const id=it.name.slice(0,-5);seen.add(id);if(cache[id]===it.lastModifiedDateTime&&loc.some(a=>a.id===id))continue;const r=await fetch(it['@microsoft.graph.downloadUrl']);if(!r.ok)continue;const rec=await r.json().catch(()=>null);if(!rec||!rec.id)continue;
+  const i=loc.findIndex(a=>a.id===rec.id);if(i<0)loc.push(rec);else if((rec.ts||0)>=(loc[i].ts||0))loc[i]=rec;cache[id]=it.lastModifiedDateTime}
+ loc=loc.filter(a=>!(cache[a.id]&&!seen.has(a.id)));Object.keys(cache).forEach(k=>{if(!seen.has(k))delete cache[k]});LS.set('ereig',loc);LS.set('odcacheE',cache)}
+async function buildEPdf(rec){if(!window.jspdf){toast('PDF-Modul nicht geladen');return null}
+ const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),M=12,PW=210,PH=297,CW=PW-2*M,k=rec.kopf,a=EA[rec.art]||EA.sonst;let y=M;
+ const need=h=>{if(y+h>PH-M-6){d.addPage();y=M}};
+ const strokes=(st,x,yy,w,LW)=>{const sc=w/LW;d.setDrawColor(16,20,24);(st||[]).forEach(s=>{const p=s.p;for(let i=3;i<p.length;i+=3){d.setLineWidth(Math.max(.1,s.w*(.35+p[i+2]/100*1.3)*sc));d.line(x+p[i-3]*sc,yy+p[i-2]*sc,x+p[i]*sc,yy+p[i+1]*sc)}})};
+ d.setLineCap('round');const fm=rec.firma||{};let hx=M;
+ if(fm.logo&&fm.lw){const h=14,w=Math.min(50,fm.lw/fm.lh*h);try{d.addImage(fm.logo,'JPEG',M,y,w,w/(fm.lw/fm.lh));hx=M+w+4}catch(e){}}
+ if(fm.name){d.setFont('helvetica','bold');d.setFontSize(11);d.text(d.splitTextToSize(fm.name,70),hx,y+5)}if(fm.logo||fm.name)y+=17;
+ d.setFont('helvetica','bold');d.setFontSize(18);d.text('Ereignisbericht',M,y+6);d.setFontSize(10);d.setFont('helvetica','normal');d.text(`${fmtD(k.datum)}  ${k.zeit||''} Uhr`,PW-M,y+6,{align:'right'});
+ y+=11;d.setFontSize(12);d.setFont('helvetica','bold');d.text(a.n,M,y+1);y+=5;d.setLineWidth(.5);d.line(M,y,PW-M,y);y+=5;
+ const kv=EK.slice(2,8);d.setFontSize(9);
+ for(let i=0;i<kv.length;i+=2){let h=5;[kv[i],kv[i+1]].forEach((f,j)=>{if(!f)return;const x=M+j*CW/2;d.setFont('helvetica','bold');d.text(f[1]+':',x,y);d.setFont('helvetica','normal');const t=d.splitTextToSize(String(k[f[0]]||'–'),CW/2-40);d.text(t,x+38,y);h=Math.max(h,t.length*4+1)});y+=h}
+ const block=(titel,text)=>{if(!String(text||'').trim())return;const t=d.splitTextToSize(String(text),CW);need(12);d.setFont('helvetica','bold');d.setFontSize(10);d.text(titel,M,y+4);y+=7;d.setFont('helvetica','normal');d.setFontSize(9.5);for(const ln of t){need(5);d.text(ln,M,y+3);y+=4.2}y+=3};
+ y+=3;EK.slice(8).forEach(f=>block(f[1],k[f[0]]));
+ if(a.f.length){const rows=a.f.map(f=>[f[1],f[2]==='check'?(k[f[0]]?'ja':'nein'):k[f[0]]]).filter(r=>String(r[1]||'').trim());if(rows.length){need(12);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Angaben: '+a.n,M,y+4);y+=7;d.setFontSize(9);rows.forEach(([l,v])=>{const t=d.splitTextToSize(String(v),CW-62);need(t.length*4+2);d.setFont('helvetica','bold');d.text(l+':',M,y+3);d.setFont('helvetica','normal');d.text(t,M+62,y+3);y+=t.length*4+1.5});y+=3}
+  if(a.hint){need(8);d.setFontSize(8);d.setTextColor(80);d.text(d.splitTextToSize(a.hint,CW),M,y+3);d.setTextColor(0);y+=8}}
+ const vs=VS.filter((s,i)=>rec.verst&&rec.verst[i]);if(vs.length||k.verstzeit)block('Verständigt',vs.join(', ')+(k.verstzeit?(vs.length?' – ':'')+k.verstzeit:''));
+ if(rec.fotos.length){need(14);d.setFont('helvetica','bold');d.setFontSize(10);d.text(`Fotos (${rec.fotos.length})`,M,y+4);y+=8;const fw=(CW-6)/2;let col=0,rowH=0;
+  for(const f of rec.fotos){const b=await fotoBlob(rec,f);if(!b)continue;const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});const dim=await new Promise(res=>{const i=new Image();i.onload=()=>res([i.width,i.height]);i.onerror=()=>res([4,3]);i.src=url});
+   const fh=Math.min(fw*dim[1]/dim[0],95),cap=d.splitTextToSize(`Foto ${String(f.nr).padStart(2,'0')}${f.cap?' – '+f.cap:''}`,fw);if(col===0)need(fh+cap.length*3.6+4);const x=M+col*(fw+6);
+   try{d.addImage(url,'JPEG',x,y,fw,fh)}catch(e){}d.setFont('helvetica','normal');d.setFontSize(8);d.text(cap,x,y+fh+3.5);rowH=Math.max(rowH,fh+cap.length*3.6+5);
+   if(col===1){y+=rowH;rowH=0;col=0}else col=1}if(col===1)y+=rowH;y+=2}
+ if(rec.notiz&&rec.notiz.length){const nh=CW*.56;need(nh+8);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Skizze / Notizen',M,y+4);y+=6;d.setDrawColor(200);d.setLineWidth(.2);d.rect(M,y,CW,nh);strokes(rec.notiz,M,y,CW,1000);y+=nh+5}
+ need(40);const sw=(CW-10)/2,sh=sw/3;[['Aufgenommen von',rec.sigK,k.aufnehmer],['Meldende / beteiligte Person',rec.sigM,k.melder]].forEach(([l,st,n],i)=>{const x=M+i*(sw+10);strokes(st,x,y,sw,600);d.setDrawColor(16,20,24);d.setLineWidth(.3);d.line(x,y+sh,x+sw,y+sh);d.setFontSize(8);d.setFont('helvetica','normal');d.text(d.splitTextToSize(`${l}${n?': '+n:''}`,sw),x,y+sh+4)});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(90);d.text(`Ereignisbericht ${a.n} · ${fmtD(k.datum)} · ${k.objekt||''}`,M,PH-6);d.text(`Seite ${i} von ${n}`,PW-M,PH-6,{align:'right'});d.setTextColor(0)}
+ return{fn:eOrdner(rec)+'_Bericht.pdf',blob:d.output('blob'),rec}}
+
+if(/kptest/.test(location.search))window.__kp={buildEPdf,eList};
 /* ---------- Fristen auf der Startseite ---------- */
 async function allRecs(){if(mode==='db'){const s=await db.collection(base).get();return s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_'))}return LS.get('arch')||[]}
 async function putRec(rec){if(mode==='db'){await db.doc(base+'/'+rec.id).set(rec);return}const a=(LS.get('arch')||[]).filter(x=>x.id!==rec.id);a.push(rec);a.sort((x,y)=>(y.ts||0)-(x.ts||0));LS.set('arch',a);arch=a;if(MS.bereit()){try{await odPutRec(rec)}catch(e){}}}
@@ -978,11 +1114,11 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
 {const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
 
 /* ---------- Ansichten ---------- */
-const V=['start','kontrolle','pruefpunkte','archiv','kunden','objekte'];
+const V=['start','kontrolle','pruefpunkte','archiv','kunden','objekte','ereignis'];
 function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft){draft=freshDraft();saveDraft()}
  V.forEach(k=>{$('#v-'+k).hidden=k!==v;const tb=$('#t-'+k);if(tb){if(k===v)tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}});
  if(mode==='wait'){if(v==='start')renderStart();return}
- if(v==='kunden'||v==='objekte')renderStamm(v);if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv')loadArch()}
+ if(v==='ereignis'&&!edraft){location.hash='start';return}if(v==='ereignis')renderEreignis();if(v==='kunden'||v==='objekte')renderStamm(v);if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv'){loadArch();renderEArch()}}
 if(!msPopup){window.addEventListener('hashchange',route);route();init();renderOd()}
 }
 </script>
