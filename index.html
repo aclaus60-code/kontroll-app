@@ -36,7 +36,7 @@ button.ghost{border-color:transparent;background:transparent;color:var(--acc)}
 input,select,textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-height:44px;width:100%}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
 .small{font-size:13px;color:var(--mut)}
-.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:clamp(14px,2.4vw,22px);scroll-margin-top:84px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:clamp(14px,2.4vw,22px);scroll-margin-top:calc(var(--hh) + 70px)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -51,14 +51,16 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);overflow-x:auto}
 .tabs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
 .tabs a[aria-current=page]{background:var(--accs);color:var(--acc)}
-@media(max-width:560px){.top{padding-block:10px}.tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:0 8px;font-size:15px}}
+.hdr{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+:root{--hh:76px}
+@media(max-width:560px){.top{padding-block:8px;gap:8px}.mark,.mark svg{width:34px;height:34px}h1{font-size:20px}.sync{font-size:12px}.tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:0 8px;font-size:15px}}
 </style>
-<header class="wrap top">
+<div class="hdr" id="hdr"><header class="wrap top">
  <div class="brand"><div class="mark"><svg width="42" height="42" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f82cb"/><stop offset="1" stop-color="#2f5694"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><g> <rect x="138" y="104" width="236" height="300" rx="28" fill="#ffffff"/> <rect x="138" y="372" width="236" height="32" rx="16" fill="#e3eaf4" opacity=".9"/> <rect x="196" y="78" width="120" height="60" rx="18" fill="#cfdcee"/> <rect x="226" y="92" width="60" height="16" rx="8" fill="#3f6db3"/> <circle cx="190" cy="186" r="20" fill="#2e9d5b"/><path d="M180 186l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="176" width="112" height="20" rx="10" fill="#c9d5e6"/> <circle cx="190" cy="250" r="20" fill="#2e9d5b"/><path d="M180 250l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="240" width="92" height="20" rx="10" fill="#c9d5e6"/> <rect x="171" y="295" width="38" height="38" rx="10" fill="none" stroke="#b5c3d6" stroke-width="6"/> <rect x="226" y="304" width="76" height="20" rx="10" fill="#c9d5e6"/> <path d="M352 286c22 10 44 14 66 14v52c0 44-28 72-66 88-38-16-66-44-66-88v-52c22 0 44-4 66-14z" fill="#ffd36a" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/> <path d="M330 362l16 16 30-32" fill="none" stroke="#23313d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
   <div><h1>Kontrollprotokoll</h1><div class="sync" id="sync">Verbinde Speicher …</div></div></div>
  <button class="pri" id="bInstall" hidden>App installieren</button>
  <nav class="tabs" aria-label="Bereiche"><a href="#start" id="t-start">Start</a><a href="#kontrolle" id="t-kontrolle">Formular</a><a href="#pruefpunkte" id="t-pruefpunkte">Prüfpunkte</a><a href="#archiv" id="t-archiv">Archiv</a></nav>
-</header>
+</header></div>
 
 <style>
 .hero{margin-top:6px}
@@ -89,7 +91,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 
 <style>
 .shell{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
-.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:4px}
+.side{position:sticky;top:calc(var(--hh) + 12px);display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - var(--hh) - 24px);overflow:auto;padding-bottom:4px}
 .res{background:var(--yel);color:var(--yink);box-shadow:none}
 .res .q{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .res .u{font-weight:700;margin:4px 0 10px}
@@ -114,7 +116,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 @media(max-width:1023px){
  .shell{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
  .side{display:none}
- .strip{display:flex;position:sticky;top:0;z-index:6;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+ .strip{display:flex;position:sticky;top:var(--hh);z-index:6;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
  .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;gap:8px;align-items:center;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
  .bbar .qchip{background:var(--yel);color:var(--yink);border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:800;white-space:nowrap}
  .bbar button{flex:1}
@@ -172,7 +174,7 @@ details.sub[open]>summary::before{content:'–'}
     <div class="card upd" id="upd" hidden><span style="flex:1">Deine Prüfpunkte wurden geändert.</span><button class="pri" id="bUpd">Übernehmen</button></div>
 
 <style>
-.fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:16px clamp(14px,2.4vw,22px);border-radius:18px;background:var(--accs);color:var(--acc);scroll-margin-top:84px}
+.fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:16px clamp(14px,2.4vw,22px);border-radius:18px;background:var(--accs);color:var(--acc);scroll-margin-top:calc(var(--hh) + 70px)}
 .fhead .tag{font-size:13px;font-weight:700;opacity:.85}
 .fhead .pc{font-weight:700;font-size:15px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
@@ -859,6 +861,9 @@ let msPopup=false;
  history.replaceState(null,'',location.pathname+(pk.zurueck||'#archiv'));
  if(state[0]==='p'){MS.ls(MS.K_CODE,info);try{new BroadcastChannel('kp-ms').postMessage('code')}catch(e){}msPopup=true;document.body.innerHTML='<div style="font:16px system-ui;padding:40px;text-align:center">✓ Anmeldung übernommen.<br><br>Dieses Fenster kann geschlossen werden.</div>';setTimeout(()=>{try{window.close()}catch(e){}},400);return}
  setTimeout(()=>info.fehler?toast('Microsoft: '+info.fehler):MS.einloesen(info.code,info.state),300)})();
+
+/* ---------- Kopfzeile fest ---------- */
+{const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
 
 /* ---------- Ansichten ---------- */
 const V=['start','kontrolle','pruefpunkte','archiv'];
