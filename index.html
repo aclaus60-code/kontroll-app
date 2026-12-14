@@ -752,7 +752,7 @@ function resetDraft(){if(draft){LS.set('lastK',{k:draft.kopf.kontrolleur||'',f:d
 function freshDraft(tid){const l=LS.get('lastK')||{};const d=newDraft(tid||l.t||types[0].id);if(l.k)d.kopf.kontrolleur=l.k;if(l.f)d.firma=clone(l.f);return d}
 async function save(leave){
  if(!draft)return;if(!draft.id)draft.id=uid('k_');const rec=clone(draft);rec.ts=Date.now();
- if(draft.nachVon){const nv=draft.nachVon;delete draft.nachVon;delete rec.nachVon;try{const o=(await allRecs()).find(x=>x.id===nv);if(o&&!o.nachErl){o.nachErl=true;o.nachDurch=rec.id;await putRec(o)}}catch(e){}}
+ if(draft.nachVon){const nv=draft.nachVon;delete draft.nachVon;delete rec.nachVon;try{const o=(await allRecs()).find(x=>x.id===nv);if(o&&!o.nachErl){o.nachErl=true;o.nachDurch=rec.id;await kalLoeschen(o);await putRec(o)}}catch(e){}}
  if(mode==='db'){try{await db.doc(base+'/'+rec.id).set(rec);toast('Im Archiv gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}}
  else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);if(MS.bereit()){try{await odPutRec(rec);toast('Gespeichert und in OneDrive abgelegt')}catch(e){toast('Auf diesem Gerät gespeichert – OneDrive: '+e.message)}}else toast('Auf diesem Gerät gespeichert')}
  saveDraft();
@@ -1124,7 +1124,7 @@ async function renderFristen(){const el=$('#fristen');if(!el||mode==='wait')retu
 $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=fristRecs.find(x=>x.id===b.closest('[data-fr]').dataset.fr);if(!r)return;
  if(b.hasAttribute('data-fkal')){kalEintragen(r,b);return}
  if(b.hasAttribute('data-fopen')){draft=clone(r);delete draft.ts;closed.clear();saveDraft();location.hash='kontrolle';return}
- if(b.hasAttribute('data-ferl')){if(!(await ask('Nachkontrolle erledigt?',`Die Frist für ${r.kopf.objekt||'diese Kontrolle'} (${fmtD(r.mass.frist)}) wird aus der Liste entfernt. Die Kontrolle gilt dann als abgeschlossen.`,'Erledigt')))return;r.nachErl=true;await putRec(r);toast('Als erledigt markiert');renderFristen();return}
+ if(b.hasAttribute('data-ferl')){if(!(await ask('Nachkontrolle erledigt?',`Die Frist für ${r.kopf.objekt||'diese Kontrolle'} (${fmtD(r.mass.frist)}) wird aus der Liste entfernt. Die Kontrolle gilt dann als abgeschlossen.`,'Erledigt')))return;r.nachErl=true;const km=await kalLoeschen(r);await putRec(r);toast('Als erledigt markiert'+km);renderFristen();return}
  if(b.hasAttribute('data-fnach')){if(hasData(draft)&&!(['done','nach'].includes(status(draft).k)&&draft.id)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
   const d=newDraft(TY(r.forms[0].type)?r.forms[0].type:types[0].id);['objekt','objektId','adresse','auftraggeber','kundeId','ansprech','dienstleister','person','pid','posten','kontrolleur'].forEach(k=>{if(r.kopf[k])d.kopf[k]=r.kopf[k]});d.kopf.anlass='Nachkontrolle';d.firma=clone(r.firma||d.firma);d.nachVon=r.id;
   d.forms[0].extra.push({id:uid('x'),t:`Maßnahme aus der Kontrolle vom ${fmtD(r.kopf.datum)} umgesetzt${r.mass.text?': '+String(r.mass.text).slice(0,200):''}`,r:''});
@@ -1145,6 +1145,9 @@ $('#bQuit').onclick=quitApp;$('#fsQuit').onclick=quitApp;
 /* ---------- Nachkontrolle in den Kalender ---------- */
 function kalDaten(r){const ort=r.kopf.adresse||r.kopf.objekt||'',titel=`Nachkontrolle – ${r.kopf.objekt||'ohne Objekt'}`;
  const txt=`Nachkontrolle zur ${r.forms[0].name} vom ${fmtD(r.kopf.datum)}${r.kopf.auftraggeber?' (Auftraggeber: '+r.kopf.auftraggeber+')':''}.\nMaßnahme: ${r.mass.text||'–'}\nVerantwortlich: ${r.mass.wer||'–'}\nProtokoll in der App: Archiv → ${fmtD(r.kopf.datum)} · ${r.kopf.objekt||''}`;return{ort,titel,txt}}
+async function kalLoeschen(r){if(!r.kal)return'';const id=r.kal.id;r.kal=null;
+ if(!id)return' – den Termin aus der Kalenderdatei bitte selbst löschen';if(!MS.bereit())return' – Termin konnte ohne Microsoft-Anmeldung nicht gelöscht werden';
+ try{await MS.api('DELETE',`/me/events/${encodeURIComponent(id)}`);return', Termin gelöscht'}catch(e){if(e.status===404)return', Termin war schon gelöscht';r.kal={id,frist:''};return' – Termin konnte nicht gelöscht werden'}}
 async function kalEintragen(r,btn){const k=kalDaten(r),f=r.mass.frist;if(!/^\d{4}-\d\d-\d\d$/.test(f))return;
  if(r.kal&&r.kal.frist===f&&!(await ask('Termin erneut eintragen?','Für diese Frist ist schon ein Termin eingetragen. Soll er aktualisiert werden?','Aktualisieren')))return;
  if(MS.bereit()){btn.disabled=true;btn.textContent='Trage ein …';try{
