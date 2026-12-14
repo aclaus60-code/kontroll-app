@@ -102,7 +102,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
  <a class="card qb" href="#auswertung"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span><b>Auswertung</b><span>Quoten und häufige Mängel</span></span></a>
  <a class="card qb" href="#maengel"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--bad)"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/></svg></i><span><b>Mängel</b><span id="qM">–</span></span></a>
  <a class="card qb" href="#sperre"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><span><b>App-Sperre</b><span id="qL">aus</span></span></a></div>
- <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führst du durch?</h2><p>Wähle den passenden Vordruck. Weitere Formulare hängst du am Ende des Formulars an.</p></div>
+ <div class="hero"><h2 style="font-size:clamp(22px,3vw,28px)">Welche Kontrolle führen Sie durch?</h2><p>Bitte wählen Sie den passenden Vordruck. Weitere Formulare können Sie am Ende des Formulars anhängen.</p></div>
  <div class="card resume" id="resume" hidden><span><b id="resumeH">Offenes Formular</b><br><span id="resumeT"></span></span><button class="pri" id="bResume">Weiter ausfüllen</button></div>
  <div class="types" id="types"></div>
  <style>.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}.eb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:84px;border-radius:16px;border:1px solid transparent;background:var(--card);box-shadow:var(--sh)}.eb:hover{border-color:var(--bad)}.eb b{font-size:16px}.eb span{font-size:13px;color:var(--mut);font-weight:500}.eb i{font-style:normal;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-bottom:4px}.elist{display:grid;gap:8px;margin-top:12px}.eli{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--soft)}.eli span{font-size:13px;color:var(--mut)}</style>
@@ -145,6 +145,29 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 }
 .strip .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.strip .tools>*{flex:none}
 @media(max-width:420px){.strip .seg button{padding:0 9px}.bbar{gap:6px}.bbar button{padding:0 8px}}
+</style>
+<style>
+/* Einheitliches Abstandssystem */
+main.wrap{display:flex;flex-direction:column;gap:16px;padding-top:20px;padding-bottom:32px}
+main.wrap>*{margin-top:0!important;margin-bottom:0!important}
+main.wrap>style{display:none}
+main.wrap>.hero{margin-top:12px!important}
+main.wrap>.hero h2{margin:0 0 4px}main.wrap>.hero p{margin:0}
+main.wrap>p.small{margin:-6px 4px 0!important;line-height:1.5}
+.qrow{margin:0}
+.aw{padding-bottom:0}
+.sdh h2{margin:4px 0 0}
+.card>h2:first-child,.card>h3:first-child{margin-top:0}
+.card p:last-child{margin-bottom:0}
+#v-kontrolle>.wrap{padding-top:20px}
+.sdlist,.mgl{margin-top:0!important}
+/* Fußzeile mit Vor/Zurück */
+.ftr{gap:12px}
+.fnav{display:flex;gap:8px;flex:0 0 auto}
+.ftr button:disabled{opacity:.4;cursor:default}
+.ftr .bt{white-space:nowrap}
+@media(max-width:560px){.fnav{flex:0 0 auto}.fnav button{flex:0 0 auto;min-width:48px;padding-inline:12px}.ftr .fb{flex:1;justify-content:flex-end}.ftr .fb button{flex:0 1 auto}}
+@media(max-width:480px){.ftr .bt{display:none}.ftr button{padding-inline:12px;min-width:46px;justify-content:center}.ftr .fb button{flex:1}}
 </style>
 <div id="v-kontrolle" hidden>
  <div class="wrap shell">
@@ -195,7 +218,7 @@ details.sub[open]>summary::before{content:'–'}
       </div>
      </details>
     </section>
-    <div class="card upd" id="upd" hidden><span style="flex:1">Deine Prüfpunkte wurden geändert.</span><button class="pri" id="bUpd">Übernehmen</button></div>
+    <div class="card upd" id="upd" hidden><span style="flex:1">Die Prüfpunkte wurden geändert.</span><button class="pri" id="bUpd">Übernehmen</button></div>
 
 <style>
 .fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:16px clamp(14px,2.4vw,22px);border-radius:18px;background:var(--accs);color:var(--acc);scroll-margin-top:calc(var(--hh) + 70px)}
@@ -286,8 +309,8 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 @media(max-width:640px){.erow{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="v-pruefpunkte" class="wrap" hidden style="padding-bottom:40px">
- <div class="card"><h2>Prüfpunkte verwalten</h2><p style="margin:6px 0 12px;max-width:70ch;color:var(--mut)">Lege fest, welche Module jede Kontrollart öffnet, und pflege die Prüfpunkte. Die Grundliste enthält Rechtsbezüge; prüfe sie vor dem Einsatz gegen Auftrag und Dienstanweisung.</p><button id="bReset">Grundliste wiederherstellen</button></div>
- <div class="card" style="margin-top:16px"><h2>Bewertungsstufen</h2><p class="small" style="margin:4px 0 12px">Erfüllungsquote = i.O. ÷ (i.O. + n.i.O.). Lege fest, ab wann eine Kontrolle als „ohne Beanstandung“ oder „geringe Mängel“ gilt.</p>
+ <div class="card"><h2>Prüfpunkte verwalten</h2><p style="margin:6px 0 12px;max-width:70ch;color:var(--mut)">Legen Sie fest, welche Module jede Kontrollart umfasst, und pflegen Sie die Prüfpunkte. Die Grundliste enthält Rechtsbezüge; bitte prüfen Sie diese vor dem Einsatz anhand von Auftrag und Dienstanweisung.</p><button id="bReset">Grundliste wiederherstellen</button></div>
+ <div class="card" style="margin-top:16px"><h2>Bewertungsstufen</h2><p class="small" style="margin:4px 0 12px">Erfüllungsquote = i.O. ÷ (i.O. + n.i.O.). Legen Sie fest, ab wann eine Kontrolle als „ohne Beanstandung“ oder „geringe Mängel“ gilt.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><div><label for="cfgGut">Ohne Beanstandung ab (%)</label><input id="cfgGut" type="number" min="1" max="100" style="width:160px"></div><div><label for="cfgMit">Geringe Mängel ab (%)</label><input id="cfgMit" type="number" min="0" max="100" style="width:160px"></div></div></div>
  <h2 class="sec">Kontrollarten</h2><div class="edgrid" id="edTypes"></div>
  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2 class="sec">Module und Prüfpunkte</h2><button id="bAddCat" class="pri">Modul hinzufügen</button></div>
@@ -380,9 +403,9 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
  <div class="card"><h2>Gespeicherte Kontrollen</h2><div id="archiv" style="margin-top:10px"><p class="small">Lade …</p></div></div>
  <div class="card" id="eArchCard" style="margin-top:16px"><h2>Ereignisberichte</h2><div id="eArch" style="margin-top:10px"></div></div>
  <div class="card" id="odCard" style="margin-top:16px"><h2>Abgleich über OneDrive</h2><p class="small" id="odStat" style="margin:4px 0 12px">Nicht verbunden.</p>
-  <p class="small" style="margin:0 0 12px">Mit „Speichern“ abgelegte Kontrollen und deine Prüfpunkte liegen dann in OneDrive unter Kontroll_App/06_Daten und erscheinen auf allen angemeldeten Geräten im Archiv.</p>
+  <p class="small" style="margin:0 0 12px">Mit „Speichern“ abgelegte Kontrollen und Ihre Prüfpunkte liegen dann in OneDrive unter Kontroll_App/06_Daten und erscheinen auf allen angemeldeten Geräten im Archiv.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="odLogin">Mit Microsoft anmelden</button><button id="odSync" hidden>Jetzt abgleichen</button><button class="ghost" id="odOut" hidden>Abmelden</button></div></div>
- <div class="card" style="margin-top:16px"><h2>Datensicherung</h2><p class="small" style="margin:4px 0 12px">Sichert Formular, Archiv und Prüfpunkte als Datei. Damit kannst du Daten auf ein anderes Gerät übertragen oder wiederherstellen.</p>
+ <div class="card" style="margin-top:16px"><h2>Datensicherung</h2><p class="small" style="margin:4px 0 12px">Sichert Formular, Archiv und Prüfpunkte als Datei. Damit können Sie Daten auf ein anderes Gerät übertragen oder wiederherstellen.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="bBackup">Daten sichern</button><label class="btnlike" for="fRestore">Daten wiederherstellen</label><input id="fRestore" type="file" accept="application/json,.json,text/plain,.txt" hidden></div></div>
 </main>
 
@@ -440,7 +463,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 <div class="modal" id="mOut" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mOutT" style="width:min(100%,560px)">
  <h2 id="mOutT">PDF ausgeben</h2>
  <div id="outSel">
-  <p class="small" style="margin:4px 0 0">Wähle eine oder mehrere Möglichkeiten.</p>
+  <p class="small" style="margin:4px 0 0">Bitte wählen Sie eine oder mehrere Möglichkeiten.</p>
   <div class="opts">
    <label class="opt"><input type="checkbox" value="print"><b>Drucken</b><span>Öffnet den Druckdialog bzw. am Handy das Menü mit „Drucken“</span></label>
    <label class="opt"><input type="checkbox" value="save"><b>Als PDF speichern</b><span>Speicherort selbst wählen (wo das Gerät es erlaubt)</span></label>
@@ -450,7 +473,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
    <div><label for="o-to">Empfänger</label><input id="o-to" type="email" inputmode="email" placeholder="name@beispiel.de"></div>
    <div><label for="o-sub">Betreff</label><input id="o-sub"></div>
    <div><label for="o-txt">Text</label><textarea id="o-txt" rows="3"></textarea></div>
-   <p class="small" style="margin:0">Das Teilen-Menü öffnet sich mit dem PDF. Wähle dort die mail.de-App. Empfänger und Text werden in die Zwischenablage kopiert, falls die App sie nicht übernimmt.</p>
+   <p class="small" style="margin:0">Das Teilen-Menü öffnet sich mit dem PDF. Wählen Sie dort die mail.de-App. Empfänger und Text werden in die Zwischenablage kopiert, falls die App sie nicht übernimmt.</p>
   </div>
   <div class="btns"><button id="outNo">Abbrechen</button><button class="pri" id="outGo">Los</button></div>
  </div>
@@ -512,9 +535,9 @@ html.hs .top{padding-top:24px}
  <div class="card sdh"><div><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><h2 style="margin-top:4px">App-Sperre</h2></div></div>
  <div class="card" style="margin-top:16px"><div class="lkrow"><div><b>Sperre mit PIN</b><div class="small" id="lsStat">Aus</div></div><button class="pri" id="lsOn">Einschalten</button></div>
   <div class="lkrow" id="lsPinRow" hidden><div><b>PIN ändern</b><div class="small">4 Ziffern</div></div><button id="lsPin">Ändern</button></div>
-  <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Versand über dein Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work-ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
+  <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Der Versand erfolgt über Ihr Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work-ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
   <div class="lkrow" id="lsFpRow" hidden><div><b>Fingerabdruck</b><div class="small" id="lsFpStat">Nicht eingerichtet</div></div><button id="lsFp">Einrichten</button></div></div>
- <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Gesperrt wird beim Start, sobald du die App verlässt oder schließt, und nach 3 Minuten ohne Bedienung. Mit „Sperren“ unten in der Leiste sperrst du sofort.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN, die PIN bleibt als Ausweg, falls der Sensor nicht erkennt. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Beim Foto aufnehmen, Teilen oder Drucken wird nicht gesperrt.</p></div>
+ <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Die App wird beim Start, beim Verlassen oder Schließen und nach 3 Minuten ohne Bedienung gesperrt. Über „Sperren“ in der unteren Leiste sperren Sie die App sofort. Die verbleibende Zeit zeigt der Balken oben rechts.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN; die PIN bleibt als Rückfallebene erhalten, falls der Sensor nicht auslöst. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Während der Fotoaufnahme, beim Teilen und beim Drucken wird nicht gesperrt.</p></div>
 </main>
 <style>
 .lkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.lkrow:first-child{border-top:0;padding-top:0}
@@ -545,10 +568,10 @@ html.locked body{overflow:hidden}
   <details style="text-align:left"><summary class="small" style="cursor:pointer">Kein Zugriff auf die E-Mail?</summary><p class="small" style="margin:8px 0;line-height:1.5">Dann lässt sich die Sperre nur aufheben, indem alle Daten der App <b>auf diesem Gerät</b> gelöscht werden. Was bereits in OneDrive liegt, bleibt erhalten und kommt nach der Anmeldung zurück. Nicht abgeglichene Entwürfe gehen verloren.</p><button id="lkWipe" style="background:var(--bad);color:#fff;border:0;width:100%">Daten auf diesem Gerät löschen</button></details>
   <button class="ghost" id="lkWarnNo">Zurück</button></div>
 </div></div>
-<footer class="ftr" id="ftr"><span class="small">Kontrollprotokoll</span><div class="fb">
- <button id="bLock" title="App sperren" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Sperren</button>
- <button id="bFull" title="Vollbildmodus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
- <button id="bQuit" class="quit" title="App beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Beenden</button></div></footer>
+<footer class="ftr" id="ftr"><div class="fnav"><button id="bBack" title="Zurück" aria-label="Zurück" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="bt" id="bBackT">Zurück</span></button><button id="bFwd" title="Vor" aria-label="Vor" disabled><span class="bt" id="bFwdT">Vor</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="fb">
+ <button id="bLock" title="App sperren" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="bt">Sperren</span></button>
+ <button id="bFull" title="Vollbildmodus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="bt">Vollbild</span></button>
+ <button id="bQuit" class="quit" title="App beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span class="bt">Beenden</span></button></div></footer>
 <div class="fsctl" id="fsCtl" hidden><button class="min" id="fsMin" title="Vollbild beenden" aria-label="Vollbild beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="x" id="fsQuit" title="App beenden" aria-label="App beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -707,23 +730,23 @@ $('#lkCancel').onclick=()=>{LKA.hide();LKA.res&&LKA.res(null)};
 const LKMAIL=()=>LKA.c().mail||'work-ac@mail.de';
 const sha=async s=>LKA.b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 function lkForgotUI(){const r=LS.get('lockReset'),aktiv=r&&r.exp>Date.now();$('#lkWarn').hidden=false;$('#lkMsLogin').hidden=true;$('#lkCodeBox').hidden=!aktiv;
- if(!MS.bereit()){$('#lkRmsg').innerHTML='Für den Bestätigungslink muss die App mit deinem Microsoft-Konto angemeldet sein. Darüber wird die E-Mail verschickt.';$('#lkMail').hidden=true;$('#lkMsLogin').hidden=false;return}
+ if(!MS.bereit()){$('#lkRmsg').innerHTML='Für den Bestätigungslink muss die App mit Ihrem Microsoft-Konto verbunden sein, da die E-Mail darüber versendet wird.';$('#lkMail').hidden=true;$('#lkMsLogin').hidden=false;return}
  $('#lkMail').hidden=false;$('#lkMail').textContent=aktiv?'Link erneut senden':'Bestätigungslink senden';
- $('#lkRmsg').innerHTML=aktiv?`E-Mail an <b>${esc(LKMAIL())}</b> ist unterwegs. Öffne den Link auf <b>diesem Gerät</b> oder gib den Code aus der E-Mail ein. Gültig 30 Minuten.`:`Ein Bestätigungslink wird an <b>${esc(LKMAIL())}</b> geschickt. Danach vergibst du eine neue PIN und richtest den Fingerabdruck neu ein.`}
+ $('#lkRmsg').innerHTML=aktiv?`E-Mail an <b>${esc(LKMAIL())}</b> wurde versendet. Bitte öffnen Sie den Link auf <b>diesem Gerät</b> oder geben Sie den Code aus der E-Mail ein. Gültigkeit: 30 Minuten.`:`Ein Bestätigungslink wird an <b>${esc(LKMAIL())}</b> gesendet. Anschließend vergeben Sie eine neue PIN und richten den Fingerabdruck neu ein.`}
 async function lkSend(test){const tok=LKA.b64(LKA.rnd(24)).replace(/[+/=]/g,''),code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),link=location.origin+location.pathname+'#pinreset='+tok,to=LKMAIL();
- const html=test?`<p>Hallo,</p><p>dies ist eine Test-E-Mail der App <b>Kontrollprotokoll</b>. Die PIN-Wiederherstellung ist an diese Adresse gebunden.</p>`:`<p>Hallo,</p><p>für die App <b>Kontrollprotokoll</b> wurde das Zurücksetzen der PIN angefordert.</p><p><a href="${link}" style="display:inline-block;background:#3f6db3;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">PIN-Änderung bestätigen</a></p><p>Bitte auf dem Gerät öffnen, auf dem die Sperre angefordert wurde. Öffnet sich der Link in einem anderen Browser, gib in der App stattdessen diesen Code ein:</p><p style="font-size:26px;letter-spacing:6px;font-weight:bold">${code}</p><p>Link und Code sind 30 Minuten gültig und nur einmal nutzbar. Danach vergibst du in der App eine neue PIN und kannst den Fingerabdruck neu einrichten.</p><p>Wenn du das nicht angefordert hast, ignoriere diese E-Mail. Die PIN bleibt dann unverändert.</p>`;
+ const html=test?`<p>Guten Tag,</p><p>dies ist eine Test-E-Mail der App <b>Kontrollprotokoll</b>. Die PIN-Wiederherstellung ist an diese Adresse gebunden.</p>`:`<p>Guten Tag,</p><p>für die App <b>Kontrollprotokoll</b> wurde das Zurücksetzen der PIN angefordert.</p><p><a href="${link}" style="display:inline-block;background:#3f6db3;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">PIN-Änderung bestätigen</a></p><p>Bitte öffnen Sie den Link auf dem Gerät, auf dem Sie das Zurücksetzen angefordert haben. Öffnet sich der Link in einem anderen Browser, geben Sie in der App stattdessen diesen Code ein:</p><p style="font-size:26px;letter-spacing:6px;font-weight:bold">${code}</p><p>Link und Code sind 30 Minuten gültig und nur einmal nutzbar. Anschließend vergeben Sie in der App eine neue PIN und können den Fingerabdruck neu einrichten.</p><p>Falls Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail bitte. Die PIN bleibt dann unverändert.</p><p>Mit freundlichen Grüßen<br>Ihre App Kontrollprotokoll</p>`;
  await MS.api('POST','/me/sendMail',JSON.stringify({message:{subject:test?'Kontrollprotokoll – Test der PIN-Wiederherstellung':'Kontrollprotokoll – PIN zurücksetzen',body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false}),false);
  if(!test)LS.set('lockReset',{th:await sha(tok),ch:await sha(code),exp:Date.now()+30*60e3,n:0})}
 $('#lkForgot').onclick=lkForgotUI;
-$('#lkMail').onclick=async()=>{const b=$('#lkMail');b.disabled=true;b.textContent='Sende …';
- try{await lkSend(false);lkForgotUI();$('#lkCode').focus()}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){$('#lkRmsg').textContent='Die App darf noch keine E-Mails senden. Bitte einmal neu bei Microsoft anmelden und die Berechtigung bestätigen.';$('#lkMsLogin').hidden=false}else $('#lkRmsg').textContent='Senden fehlgeschlagen: '+e.message}
- finally{b.disabled=false;if(b.textContent==='Sende …')b.textContent='Bestätigungslink senden'}};
+$('#lkMail').onclick=async()=>{const b=$('#lkMail');b.disabled=true;b.textContent='Wird gesendet …';
+ try{await lkSend(false);lkForgotUI();$('#lkCode').focus()}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){$('#lkRmsg').textContent='Die App ist noch nicht zum Senden von E-Mails berechtigt. Bitte melden Sie sich erneut bei Microsoft an und bestätigen Sie die Berechtigung.';$('#lkMsLogin').hidden=false}else $('#lkRmsg').textContent='Senden fehlgeschlagen: '+e.message}
+ finally{b.disabled=false;if(b.textContent==='Wird gesendet …')b.textContent='Bestätigungslink senden'}};
 $('#lkMsLogin').onclick=async()=>{LKA.pauseOn();if(await MS.anmelden())lkForgotUI();LKA.pauseOff()};
 async function lkPruef(art,wert){const r=LS.get('lockReset');if(!r||r.exp<Date.now()){LS.del('lockReset');return 'abgelaufen'}
  if(await sha(wert)===(art==='link'?r.th:r.ch)){LS.del('lockReset');return 'ok'}r.n=(r.n||0)+1;if(r.n>=5){LS.del('lockReset');return 'gesperrt'}LS.set('lockReset',r);return 'falsch'}
-$('#lkCodeOk').onclick=async()=>{const v=$('#lkCode').value.replace(/\D/g,'');if(v.length!==6){$('#lkRmsg').textContent='Bitte die 6 Ziffern aus der E-Mail eingeben';return}
+$('#lkCodeOk').onclick=async()=>{const v=$('#lkCode').value.replace(/\D/g,'');if(v.length!==6){$('#lkRmsg').textContent='Bitte geben Sie die 6 Ziffern aus der E-Mail ein.';return}
  const e=await lkPruef('code',v);if(e==='ok'){$('#lkCode').value='';lkNeu();return}
- $('#lkRmsg').textContent=e==='falsch'?'Code stimmt nicht':e==='gesperrt'?'Zu viele falsche Codes – bitte neuen Link anfordern':'Code abgelaufen – bitte neuen Link anfordern';if(e!=='falsch')lkForgotUI()};
+ $('#lkRmsg').textContent=e==='falsch'?'Der Code ist nicht korrekt.':e==='gesperrt'?'Zu viele Fehlversuche – bitte fordern Sie einen neuen Link an.':'Der Code ist abgelaufen – bitte fordern Sie einen neuen Link an.';if(e!=='falsch')lkForgotUI()};
 async function lkNeu(){LKA.hide();const p=await LKA.ask('neu');if(!p){LKA.locked=false;LKA.lockNow();return}
  const c=LKA.c(),hatte=!!c.cred;delete c.cred;LKA.s(c);await LKA.setPin(p);LKA.unlock();lockUI();
  if((hatte||await LKA.fpOk())&&await ask('Fingerabdruck neu einrichten?','Die neue PIN ist gespeichert. Der bisherige Fingerabdruck wurde aus Sicherheitsgründen entfernt.','Einrichten'))await fpSetup();else toast('Neue PIN gespeichert')}$('#lkWarnNo').onclick=()=>{$('#lkWarn').hidden=true};
@@ -742,7 +765,7 @@ setInterval(()=>{if(!LKA.locked&&LKA.pause<Date.now()&&document.visibilityState=
 let lkLink=null;{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(m){lkLink=m[1];history.replaceState(null,'',location.pathname+location.search+'#start')}}
 {const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&!lkLink)setTimeout(()=>LKA.fp(),400)}}}
 window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#start');const e=await lkPruef('link',m[1]);if(e==='ok'){LKA.locked=true;lkNeu()}else toast('PIN-Link abgelaufen oder ungültig')});
-if(lkLink)setTimeout(async()=>{const e=await lkPruef('link',lkLink);if(e==='ok'){if(!LKA.locked){LKA.locked=true}lkNeu()}else if(LKA.locked)$('#lkMsg').textContent=e==='abgelaufen'?'Link abgelaufen oder bereits benutzt':'Link ungültig – bitte neu anfordern';else toast('PIN-Link abgelaufen oder ungültig')},300);
+if(lkLink)setTimeout(async()=>{const e=await lkPruef('link',lkLink);if(e==='ok'){if(!LKA.locked){LKA.locked=true}lkNeu()}else if(LKA.locked)$('#lkMsg').textContent=e==='abgelaufen'?'Der Link ist abgelaufen oder wurde bereits verwendet.':'Der Link ist ungültig – bitte fordern Sie einen neuen an.';else toast('PIN-Link abgelaufen oder ungültig')},300);
 /* Einstellungen */
 async function renderSperre(){const c=LKA.c(),on=!!(c.on&&c.hash),fa=await LKA.fpOk();
  $('#lsStat').textContent=on?'Ein – sperrt beim Start, beim Verlassen und nach 3 Minuten':'Aus';$('#lsOn').textContent=on?'Ausschalten':'Einschalten';$('#lsOn').className=on?'':'pri';
@@ -750,10 +773,10 @@ async function renderSperre(){const c=LKA.c(),on=!!(c.on&&c.hash),fa=await LKA.f
  $('#lsFpStat').textContent=!fa?'Auf diesem Gerät bzw. Browser nicht verfügbar':c.cred?'Eingerichtet – ersetzt die PIN beim Entsperren':'Nicht eingerichtet';$('#lsFp').textContent=c.cred?'Entfernen':'Einrichten';$('#lsFp').disabled=!fa&&!c.cred}
 function lockUI(){const on=!!(LKA.c().on&&LKA.c().hash);$('#bLock').hidden=!on;const q=$('#qL');if(q)q.textContent=on?(LKA.c().cred?'PIN und Fingerabdruck':'PIN aktiv'):'aus'}
 $('#bLock').onclick=()=>LKA.lockNow();
-$('#lsMailSave').onclick=async()=>{const v=$('#lsMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Bitte eine gültige E-Mail-Adresse eingeben');return}if(v===LKMAIL()){toast('Unverändert');return}
+$('#lsMailSave').onclick=async()=>{const v=$('#lsMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Bitte geben Sie eine gültige E-Mail-Adresse ein.');return}if(v===LKMAIL()){toast('Keine Änderung');return}
  if(!(await LKA.ask('alt'))){$('#lsMail').value=LKMAIL();return}const c=LKA.c();c.mail=v;LKA.s(c);toast('E-Mail-Adresse gespeichert')};
-$('#lsMailTest').onclick=async()=>{if(!MS.bereit()){toast('Bitte zuerst im Archiv bei Microsoft anmelden');return}const b=$('#lsMailTest');b.disabled=true;
- try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){if(await ask('Berechtigung fehlt','Damit die App E-Mails senden darf, einmal neu bei Microsoft anmelden und die Berechtigung „E-Mails senden“ bestätigen.','Anmelden')&&await MS.anmelden()){try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e2){toast('Senden fehlgeschlagen: '+e2.message)}}}else toast('Senden fehlgeschlagen: '+e.message)}finally{b.disabled=false}};
+$('#lsMailTest').onclick=async()=>{if(!MS.bereit()){toast('Bitte melden Sie sich zuerst im Archiv bei Microsoft an.');return}const b=$('#lsMailTest');b.disabled=true;
+ try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){if(await ask('Berechtigung fehlt','Damit die App E-Mails senden darf, melden Sie sich bitte erneut bei Microsoft an und bestätigen Sie die Berechtigung „E-Mails senden“.','Anmelden')&&await MS.anmelden()){try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e2){toast('Senden fehlgeschlagen: '+e2.message)}}}else toast('Senden fehlgeschlagen: '+e.message)}finally{b.disabled=false}};
 $('#lsOn').onclick=async()=>{const c=LKA.c();
  if(c.on&&c.hash){if(!(await LKA.ask('alt')))return;LKA.s({});toast('App-Sperre ausgeschaltet')}
  else{const p=await LKA.ask('neu');if(!p)return;await LKA.setPin(p);LKA.last=Date.now();toast('App-Sperre eingeschaltet')}
@@ -797,7 +820,7 @@ async function init(){
   upgradeMods(ts.docs.length>0);
   if(ts.docs.length)types=ts.docs.map(x=>({...x.data()})).sort((a,b)=>a.order-b.order);
   draft=ds.exists?norm(ds.data()):null;if(!ds.exists)LS.del('draft');
-  fixGL();setSync('Synchronisiert über deine Geräte');route();
+  fixGL();setSync('Synchronisiert über Ihre Geräte');route();
  }catch(e){clearTimeout(timer);fb()}
 }
 
@@ -814,7 +837,7 @@ function status(d){if(!d)return{k:'open'};const m=d.mass||{};if(d.nachErl)return
 const isDone=d=>status(d).k==='done';
 function statusText(d){const s=status(d);return s.k==='done'?'✓ abgeschlossen':s.k==='nach'?'Nachkontrolle am '+fmtD(s.frist):s.k==='mass'?'offen – Maßnahme ohne Frist':'offen'}
 function renderScore(){const st=status(draft);$$('[data-done]').forEach(c=>{c.checked=st.k==='done';c.disabled=st.k==='nach'||st.k==='mass';c.closest('.donebox').classList.toggle('nach',st.k==='nach')});
- $$('[data-statl]').forEach(s=>s.textContent=st.k==='nach'?'Nachkontrolle am '+fmtD(st.frist):st.k==='mass'?'Maßnahme eingetragen – bitte Frist setzen':'Kontrolle abgeschlossen');const s=score(draft),q=s.q==null?'–':s.q+' %',w=(s.all?s.done/s.all*100:0)+'%';
+ $$('[data-statl]').forEach(s=>s.textContent=st.k==='nach'?'Nachkontrolle am '+fmtD(st.frist):st.k==='mass'?'Maßnahme eingetragen – bitte Frist festlegen':'Kontrolle abgeschlossen');const s=score(draft),q=s.q==null?'–':s.q+' %',w=(s.all?s.done/s.all*100:0)+'%';
  $('#rq').textContent=q;$('#ru').textContent=s.u;$('#r1').textContent=s.a;$('#r2').textContent=s.b;$('#r3').textContent=s.n;$('#r4').textContent=s.o;$('#rp').style.width=w;
  $('#mq').textContent=q;$('#mu').textContent=s.u;$('#mc').textContent=`${s.done} von ${s.all} bewertet · n.i.O.: ${s.b}`;$('#mp').style.width=w;$('#bq').textContent=q;renderToc()}
 
@@ -940,7 +963,7 @@ function makePad(cv,LW,get,set,opt={}){
  const prs=e=>Math.round((e.pointerType==='pen'?(e.pressure||.5):.5)*100);
  const erase=(x,y)=>{const s=get(),k=s.filter(st=>{for(let i=0;i<st.p.length;i+=3)if(Math.hypot(st.p[i]-x,st.p[i+1]-y)<14)return false;return true});if(k.length!==s.length){set(k);draw()}};
  const isErase=e=>tool==='erase'||(e.pointerType==='pen'&&(e.buttons&34));
- cv.addEventListener('pointerdown',e=>{if((penOnly||opt.pen)&&e.pointerType==='touch'){if(opt.pen&&!penOnly)toast('Hier bitte mit dem S Pen schreiben');return}e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
+ cv.addEventListener('pointerdown',e=>{if((penOnly||opt.pen)&&e.pointerType==='touch'){if(opt.pen&&!penOnly)toast('Bitte verwenden Sie hier den S Pen.');return}e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);if(isErase(e)){cur={erase:true};erase(x,y);return}cur={w:BW,p:[x,y,prs(e)]};const s=get();s.push(cur);set(s);draw()});
  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);if(cur.erase){erase(x,y);continue}const p=cur.p,l=p.length;if(Math.hypot(p[l-3]-x,p[l-2]-y)<1.5)continue;p.push(x,y,prs(ev));ctx.strokeStyle=INK;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=Math.max(.6,cur.w*(.35+p[l+2]/100*1.3)*sc);ctx.moveTo(p[l-3]*sc,p[l-2]*sc);ctx.lineTo(x*sc,y*sc);ctx.stroke()}});
  const sv=()=>(opt.save||saveDraft)();const end=()=>{if(!cur)return;cur=null;set(get());sv();renderToc()};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -963,7 +986,7 @@ function fitSig(st){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;st.forEach(s=>{for(let i=0
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)openSig(b.dataset.fs);const be=e.target.closest('[data-efs]');if(be&&edraft)openSig(be.dataset.efs,edraft,be.dataset.efs==='sigK'?'Unterschrift aufnehmende Person':'Unterschrift meldende / beteiligte Person')});
 $('#sigX').onclick=()=>pads.fs.clear();
 $('#sigCancel').onclick=closeSig;
-$('#sigOk').onclick=()=>{if(!fsS.length){toast('Bitte zuerst unterschreiben');return}if(fsObj){fsObj[fsKey]=fitSig(fsS);saveE();epads['e'+fsKey]?.draw()}else{draft[fsKey]=fitSig(fsS);pads[fsKey].draw();saveDraft();renderToc()}closeSig();toast('Unterschrift übernommen')};
+$('#sigOk').onclick=()=>{if(!fsS.length){toast('Bitte unterschreiben Sie zuerst.');return}if(fsObj){fsObj[fsKey]=fitSig(fsS);saveE();epads['e'+fsKey]?.draw()}else{draft[fsKey]=fitSig(fsS);pads[fsKey].draw();saveDraft();renderToc()}closeSig();toast('Unterschrift übernommen')};
 function openPen(fi,id){penPt={fi,id};const f=draft.forms[fi],p=ptsOf(f).concat(f.cats.flatMap(c=>c.pts)).find(x=>x.id===id);$('#mPenS').textContent=p?p.t:'';$('#mPen').hidden=false;requestAnimationFrame(()=>pads.pt.draw())}
 $('#mPenOk').onclick=()=>{$('#mPen').hidden=true;penPt=null;renderKontrolle()};
 document.addEventListener('click',e=>{const u=e.target.closest('[data-undo]'),c=e.target.closest('[data-clear]');const P=k=>pads[k]||dyn[k]||epads[k];if(u)P(u.dataset.undo)?.undo();if(c)P(c.dataset.clear)?.clear()});
@@ -978,7 +1001,7 @@ async function save(leave){
  const rec=clone(draft);rec.ts=Date.now();
  if(draft.nachVon){const nv=draft.nachVon;delete draft.nachVon;delete rec.nachVon;try{const o=(await allRecs()).find(x=>x.id===nv);if(o&&!o.nachErl){o.nachErl=true;o.nachDurch=rec.id;await kalLoeschen(o);await putRec(o)}}catch(e){}}
  if(mode==='db'){try{await db.doc(base+'/'+rec.id).set(rec);toast('Im Archiv gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}}
- else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);if(MS.bereit()){if(!navigator.onLine){Q.add('rec',rec.id);toast('Kein Netz – gespeichert, Upload folgt automatisch')}else try{await kAblage(rec);draft.forms=clone(rec.forms);draft.pdfUrl=rec.pdfUrl;arch=arch.map(a=>a.id===rec.id?rec:a);LS.set('arch',arch);await odPutRec(rec);Q.del('rec',rec.id);toast('Gespeichert – OneDrive: 04_Protokolle/'+rec.ordner)}catch(e){Q.add('rec',rec.id);toast('Auf diesem Gerät gespeichert – Upload folgt automatisch ('+e.message+')')}}else toast('Auf diesem Gerät gespeichert')}
+ else{arch=(LS.get('arch')||[]).filter(a=>a.id!==rec.id);arch.unshift(rec);LS.set('arch',arch);if(MS.bereit()){if(!navigator.onLine){Q.add('rec',rec.id);toast('Keine Verbindung – gespeichert, der Upload folgt automatisch.')}else try{await kAblage(rec);draft.forms=clone(rec.forms);draft.pdfUrl=rec.pdfUrl;arch=arch.map(a=>a.id===rec.id?rec:a);LS.set('arch',arch);await odPutRec(rec);Q.del('rec',rec.id);toast('Gespeichert – OneDrive: 04_Protokolle/'+rec.ordner)}catch(e){Q.add('rec',rec.id);toast('Auf diesem Gerät gespeichert – Upload folgt automatisch ('+e.message+')')}}else toast('Auf diesem Gerät gespeichert')}
  saveDraft();
  if(leave){resetDraft();location.hash='start';scrollTo(0,0)}
 }
@@ -1010,7 +1033,7 @@ $('#editor').addEventListener('click',async e=>{const b=e.target.closest('button
  else{const pi=c.pts.findIndex(x=>x.id===b.closest('.erow').dataset.p);if(b.dataset.pm){const j=pi+ +b.dataset.pm;[c.pts[pi],c.pts[j]]=[c.pts[j],c.pts[pi]]}else if(b.hasAttribute('data-pdel'))c.pts.splice(pi,1);saveTpl()}
  renderEditor()});
 $('#bAddCat').onclick=()=>{const c={id:uid('c'),name:'Neues Modul',order:mods.length,pts:[{id:uid('p'),t:'',r:''}]};mods.push(c);openEd.add(c.id);saveTpl();renderEditor();$$('[data-cn]').pop()?.select()};
-$('#bReset').onclick=async()=>{if(!(await ask('Grundliste wiederherstellen?','Deine eigenen Kontrollarten, Module und Prüfpunkte werden durch die Grundliste ersetzt.','Wiederherstellen')))return;const om=mods.map(c=>c.id),ot=types.map(t=>t.id);mods=defMods();types=defTypes();om.filter(id=>!mods.some(c=>c.id===id)).forEach(id=>saveTpl(id));ot.filter(id=>!types.some(t=>t.id===id)).forEach(id=>saveTpl(null,id));saveTpl();renderEditor();toast('Grundliste wiederhergestellt')};
+$('#bReset').onclick=async()=>{if(!(await ask('Grundliste wiederherstellen?','Ihre eigenen Kontrollarten, Module und Prüfpunkte werden durch die Grundliste ersetzt.','Wiederherstellen')))return;const om=mods.map(c=>c.id),ot=types.map(t=>t.id);mods=defMods();types=defTypes();om.filter(id=>!mods.some(c=>c.id===id)).forEach(id=>saveTpl(id));ot.filter(id=>!types.some(t=>t.id===id)).forEach(id=>saveTpl(null,id));saveTpl();renderEditor();toast('Grundliste wiederhergestellt')};
 
 /* ---------- Archiv ---------- */
 async function loadArch(){
@@ -1021,7 +1044,7 @@ async function loadArch(){
 }
 const fmtD=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):(d||'');
 function renderArch(){
- if(!arch.length){$('#archiv').innerHTML='<p class="small" style="margin:0">Noch keine Kontrolle gespeichert. Wähle unter „Start“ eine Kontrollart, fülle das Formular aus und tippe auf „Speichern“.</p>';return}
+ if(!arch.length){$('#archiv').innerHTML='<p class="small" style="margin:0">Noch keine Kontrolle gespeichert. Wählen Sie unter „Start“ eine Kontrollart, füllen Sie das Formular aus und tippen Sie auf „Speichern“.</p>';return}
  $('#archiv').innerHTML=`<table class="arch astack"><thead><tr><th>Datum</th><th>Kontrollart</th><th>Objekt</th><th>Status</th><th style="text-align:right">Quote</th><th></th></tr></thead><tbody>${arch.map(a=>{const s=score(a),n=FL(a).length;return`<tr data-a="${esc(a.id)}"><td data-l="Datum" style="white-space:nowrap">${esc(fmtD(a.kopf.datum))}</td><td data-l="Kontrollart">${esc(a.forms[0].name)}${n>1?` <span class="small">+${n-1} Anlage${n>2?'n':''}</span>`:''}</td><td data-l="Objekt">${esc(a.kopf.objekt||'–')}</td><td data-l="Status" style="white-space:nowrap;font-weight:600;color:${({done:'var(--ok)',nach:'var(--acc)'})[status(a).k]||'var(--mut)'}">${esc(statusText(a))}</td><td class="n" data-l="Quote">${s.q==null?'–':s.q+' %'}</td><td><div class="act"><button data-open>Öffnen</button><button data-pdfa>PDF</button><button data-del aria-label="Löschen">✕</button></div></td></tr>`}).join('')}</tbody></table>`;
 }
 $('#archiv').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=arch.find(x=>x.id===b.closest('tr').dataset.a);
@@ -1109,7 +1132,7 @@ $('#mOut').addEventListener('change',e=>{if(e.target.matches('.opt input'))mailV
 $('#outNo').onclick=()=>{$('#mOut').hidden=true};
 function outFinish(){if($('#mOut').hidden)return;$('#mOut').hidden=true;if(outFromDraft&&draft&&outRec===draft){outFromDraft=false;save(true)}else if(edraft&&outRec===edraft){saveEreignis(true)}}
 $('#outClose').onclick=outFinish;
-$('#outGo').onclick=async()=>{const sel=$$('#mOut .opt input').filter(i=>i.checked).map(i=>i.value);if(!sel.length){toast('Bitte mindestens eine Möglichkeit wählen');return}
+$('#outGo').onclick=async()=>{const sel=$$('#mOut .opt input').filter(i=>i.checked).map(i=>i.value);if(!sel.length){toast('Bitte wählen Sie mindestens eine Möglichkeit.');return}
  LS.set('outSel',sel);LS.set('mailTo',$('#o-to').value.trim());LS.set('mailTxt',$('#o-txt').value);
  outPdf=await buildPdf(outRec);if(!outPdf)return;outQ=sel.slice();outDone={};$('#outSel').hidden=true;$('#outRun').hidden=false;renderSteps();await runStep()};
 $('#outNext').onclick=()=>runStep();
@@ -1142,14 +1165,14 @@ const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'ht
  async authUrl(modus){const verifier=MS.zufall(48),state=modus+MS.zufall(12),challenge=MS.b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
   MS.ls(MS.K_PKCE,{verifier,state,redirect:MS.redirect(),zurueck:location.hash});
   return MS.AUTH+'authorize?'+new URLSearchParams({client_id:MS.ID,response_type:'code',redirect_uri:MS.redirect(),response_mode:'query',scope:MS.SCOPE,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'})},
- async anmelden(){if(inClaude||location.protocol!=='https:'){toast('Die Anmeldung geht nur in der installierten App');return false}
+ async anmelden(){if(inClaude||location.protocol!=='https:'){toast('Die Anmeldung ist nur in der installierten App möglich.');return false}
   const w=window.open('about:blank','kp-ms-login','width=520,height=680'),url=await MS.authUrl(w?'p':'r');if(!w){location.href=url;return false}
   w.location.href=url;const c=await MS.warte(180000);try{w.close()}catch(e){}
   if(!c){toast('Anmeldung abgebrochen oder abgelaufen');return false}if(c.fehler){toast('Microsoft: '+c.fehler);return false}return MS.einloesen(c.code,c.state)},
  warte(ms){return new Promise(res=>{let fertig=false,bc=null;const ende=x=>{if(fertig)return;fertig=true;clearInterval(t);try{bc&&bc.close()}catch(e){}window.removeEventListener('storage',st);res(x)};
   const pr=()=>{const c=MS.ls(MS.K_CODE);if(c&&c.state===(MS.ls(MS.K_PKCE)||{}).state){MS.ls(MS.K_CODE,null);ende(c)}};
   try{bc=new BroadcastChannel('kp-ms');bc.onmessage=pr}catch(e){}const st=e=>{if(e.key===MS.K_CODE)pr()};window.addEventListener('storage',st);const t=setInterval(pr,700);setTimeout(()=>ende(null),ms)})},
- async einloesen(code,state){const pk=MS.ls(MS.K_PKCE);if(!pk||pk.state!==state){toast('Anmeldung ungültig – bitte erneut anmelden');return false}MS.ls(MS.K_PKCE,null);
+ async einloesen(code,state){const pk=MS.ls(MS.K_PKCE);if(!pk||pk.state!==state){toast('Die Anmeldung ist ungültig – bitte melden Sie sich erneut an.');return false}MS.ls(MS.K_PKCE,null);
   const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'authorization_code',code,redirect_uri:pk.redirect,code_verifier:pk.verifier,scope:MS.SCOPE})});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token){toast('Anmeldung fehlgeschlagen: '+String(j.error_description||j.error||r.status).split('\r')[0].slice(0,160));return false}
   MS.speichere(j);try{const me=await MS.api('GET','/me?$select=displayName,mail,userPrincipalName');const t=MS.tok();t.konto=me.mail||me.userPrincipalName||me.displayName||'';MS.ls(MS.K_TOKEN,t)}catch(e){}
@@ -1159,8 +1182,8 @@ const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'ht
  async token(fragen){const t=MS.tok();if(!t)return null;if(t.access&&t.exp>Date.now())return t.access;
   if(t.refresh)for(const sc of [MS.SCOPE,MS.SCOPE_ALT]){const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'refresh_token',refresh_token:t.refresh,scope:sc})}).catch(()=>null);
    const j=r?await r.json().catch(()=>({})):{};if(r&&r.ok&&j.access_token){MS.speichere(j);return j.access_token}if(!r||r.status>=500)break}
-  if(!fragen){odStatus('Anmeldung abgelaufen – bitte neu anmelden');return null}
-  if(!(await ask('Microsoft-Anmeldung','Die Anmeldung für den OneDrive-Abgleich ist abgelaufen (spätestens nach 24 Stunden). Ein Tipp genügt, meist ohne Passwort.','Anmelden'))||!(await MS.anmelden()))return null;
+  if(!fragen){odStatus('Anmeldung abgelaufen – bitte erneut anmelden');return null}
+  if(!(await ask('Microsoft-Anmeldung','Die Anmeldung für den OneDrive-Abgleich ist abgelaufen (spätestens nach 24 Stunden). Eine kurze Bestätigung genügt, in der Regel ohne Passwort.','Anmelden'))||!(await MS.anmelden()))return null;
   return(MS.tok()||{}).access||null},
  async api(method,pfad,body,fragen=true,ctype){for(let v=0;v<3;v++){const tk=await MS.token(fragen);if(!tk)throw new Error('nicht angemeldet');
   const r=await fetch(MS.GRAPH+pfad,{method,headers:Object.assign({Authorization:'Bearer '+tk},body!=null?{'Content-Type':ctype||'application/json'}:{}),body:body!=null?body:undefined});
@@ -1222,10 +1245,10 @@ const ln=(l,v)=>v?`<div class="ln"><small>${l}</small><span>${v}</span></div>`:'
 function renderStamm(v){if(v==='personal'){renderPers();return}const kd=v==='kunden',q=($(kd?'#kSuche':'#oSuche').value||'').toLowerCase(),list=stamm[v].filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).sort((a,b)=>(kd?a.firma:a.name).localeCompare(kd?b.firma:b.name));
  $(kd?'#kList':'#oList').innerHTML=list.length?list.map(x=>{if(kd){const n=stamm.objekte.filter(o=>o.kunde===x.id).length;return`<div class="card sd" data-sid="${esc(x.id)}"><h3>${esc(x.firma)}</h3>${x.ansprech?`<div class="sub">${esc(x.ansprech)}</div>`:''}${ln('Telefon',telL(x.tel))}${ln('E-Mail',mailL(x.mail))}${ln('Adresse',mapL(x.adresse))}${n?`<div><span class="tag">${n} Objekt${n>1?'e':''}</span></div>`:''}<div class="act"><button data-sedit>Bearbeiten</button><button class="ghost" data-sdel>Löschen</button></div></div>`}
   const k=stamm.kunden.find(c=>c.id===x.kunde);return`<div class="card sd" data-sid="${esc(x.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(x.name)}</h3>${x.art?`<span class="tag">${esc(x.art)}</span>`:''}</div>${k?`<div class="sub">${esc(k.firma)}</div>`:''}${ln('Objektleiter',esc(x.leiter||''))}${ln('Telefon',telL(x.tel))}${ln('Adresse',mapL(x.adresse))}<div class="act"><button data-sedit>Bearbeiten</button><button class="ghost" data-sdel>Löschen</button></div></div>`}).join('')
-  :`<div class="card"><p class="small" style="margin:0">${q?'Keine Treffer.':kd?'Noch keine Kunden angelegt. Tippe auf „+ Kunde anlegen“.':'Noch keine Objekte angelegt. Tippe auf „+ Objekt anlegen“.'}</p></div>`}
+  :`<div class="card"><p class="small" style="margin:0">${q?'Keine Treffer.':kd?'Es sind noch keine Kunden angelegt. Tippen Sie auf „+ Kunde anlegen“.':'Es sind noch keine Objekte angelegt. Tippen Sie auf „+ Objekt anlegen“.'}</p></div>`}
 function renderPers(){const q=($('#pSuche').value||'').toLowerCase(),list=stamm.personal.filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
  $('#pList').innerHTML=list.length?list.map(x=>`<div class="card sd" data-sid="${esc(x.id)}"><h3>${esc(x.name)}</h3>${x.firma?`<div class="sub">${esc(x.firma)}</div>`:''}${ln('Bewacher-ID',esc(x.pid||''))}${ln('Telefon',telL(x.tel))}${ln('Qualifikation',esc(x.qual||''))}<div class="act"><button data-sedit>Bearbeiten</button><button class="ghost" data-sdel>Löschen</button></div></div>`).join('')
-  :`<div class="card"><p class="small" style="margin:0">${q?'Keine Treffer.':'Noch kein Personal angelegt. Tippe auf „+ Person anlegen“.'}</p></div>`}
+  :`<div class="card"><p class="small" style="margin:0">${q?'Keine Treffer.':'Es ist noch kein Personal angelegt. Tippen Sie auf „+ Person anlegen“.'}</p></div>`}
 $('#pSuche').addEventListener('input',renderPers);
 $('#kSuche').addEventListener('input',()=>renderStamm('kunden'));$('#oSuche').addEventListener('input',()=>renderStamm('objekte'));
 let stEdit=null;
@@ -1309,13 +1332,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-eact]');if
 async function odPut(path,blob,ctype){if(blob.size<3.5e6)return MS.api('PUT',path+':/content',blob,true,ctype);
  const s=await MS.api('POST',path+':/createUploadSession',JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}}));const r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes 0-${blob.size-1}/${blob.size}`},body:blob});if(!r.ok)throw new Error('Upload fehlgeschlagen ('+r.status+')')}
 async function eUpload(r){const dir=`/me/drive/root:/Kontroll_App/07_Ereignisse/${encodeURIComponent(r.ordner)}`;
- const offen=r.fotos.filter(f=>!f.up);let i=0;for(const f of offen){toast(`Lade Fotos nach OneDrive … ${++i}/${offen.length}`);const b=await idbGet(f.id);if(b){await odPut(`${dir}/${encodeURIComponent(fotoName(r,f))}`,b,'image/jpeg');f.up=true}}
+ const offen=r.fotos.filter(f=>!f.up);let i=0;for(const f of offen){toast(`Fotos werden übertragen … ${++i}/${offen.length}`);const b=await idbGet(f.id);if(b){await odPut(`${dir}/${encodeURIComponent(fotoName(r,f))}`,b,'image/jpeg');f.up=true}}
  const js=JSON.stringify(r);await MS.api('PUT',`${OD}/Ereignisse/${encodeURIComponent(r.id)}.json:/content`,js);await MS.api('PUT',`${dir}/${encodeURIComponent(r.ordner+'_Bericht.json')}:/content`,js);
  const pdf=await buildEPdf(r);if(pdf)await odPut(`${dir}/${encodeURIComponent(r.ordner+'_Bericht.pdf')}`,pdf.blob,'application/pdf');
  const l=eList().filter(x=>x.id!==r.id);l.push(clone(r));LS.set('ereig',l)}
 async function saveEreignis(leave){if(!edraft)return;if(!edraft.id){edraft.id=uid('e_')}edraft.ordner=eOrdner(edraft);edraft.ts=Date.now();
  const put=r=>{const l=eList().filter(x=>x.id!==r.id);l.push(clone(r));LS.set('ereig',l)};put(edraft);
- if(MS.bereit()){if(!navigator.onLine){Q.add('ereig',edraft.id);toast('Kein Netz – gespeichert, Upload folgt automatisch')}else try{await eUpload(edraft);Q.del('ereig',edraft.id);toast('Gespeichert – OneDrive: 07_Ereignisse/'+edraft.ordner)}catch(e){Q.add('ereig',edraft.id);toast('Lokal gespeichert – Upload folgt automatisch ('+e.message+')')}}
+ if(MS.bereit()){if(!navigator.onLine){Q.add('ereig',edraft.id);toast('Keine Verbindung – gespeichert, der Upload folgt automatisch.')}else try{await eUpload(edraft);Q.del('ereig',edraft.id);toast('Gespeichert – OneDrive: 07_Ereignisse/'+edraft.ordner)}catch(e){Q.add('ereig',edraft.id);toast('Lokal gespeichert – Upload folgt automatisch ('+e.message+')')}}
  else toast(inClaude?'Gespeichert (Fotos nur auf diesem Gerät)':'Auf diesem Gerät gespeichert – für OneDrive im Archiv anmelden');
  if(leave){edraft=null;LS.del('edraft');location.hash='start';scrollTo(0,0)}else saveE()}
 async function odPullE(fragen){let items=[];try{const j=await MS.api('GET',`${OD}/Ereignisse:/children?$top=500`,null,fragen);items=j.value||[]}catch(e){if(e.status!==404)throw e;return}
@@ -1378,7 +1401,7 @@ $('#bFull').onclick=async()=>{const el=document.documentElement;try{await(el.req
 $('#fsMin').onclick=async()=>{try{await(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}fsUI()};
 async function quitApp(){if(!(await ask('App beenden?','Offene Eingaben sind auf diesem Gerät gesichert und beim nächsten Start wieder da.','Beenden')))return;LKA.lockNow();
  if(draft){clearTimeout(dT);LS.set('draft',draft)}saveE();try{if(isFull())await document.exitFullscreen()}catch(e){}
- window.close();setTimeout(()=>{location.hash='start';toast('Zum Schließen die App in der Übersicht der geöffneten Apps wegwischen')},400)}
+ window.close();setTimeout(()=>{location.hash='start';toast('Zum Schließen wischen Sie die App bitte in der Übersicht der geöffneten Apps weg.')},400)}
 $('#bQuit').onclick=quitApp;$('#fsQuit').onclick=quitApp;
 {const ft=$('#ftr');const setF=()=>document.documentElement.style.setProperty('--fh',ft.offsetHeight+'px');new ResizeObserver(setF).observe(ft);setF()}
 
@@ -1413,8 +1436,8 @@ const Q={get:()=>LS.get('queue')||[],set(v){LS.set('queue',v);qUI()},add(t,id){c
 let qBusy=false;
 function qUI(){const n=Q.get().length,b=$('#qBadge');if(!b)return;b.hidden=!n;b.textContent=qBusy?`⇡ lade ${n} hoch …`:`⇡ ${n} Upload${n>1?'s':''} ausstehend`;hsUI()}
 async function qRun(manuell){if(qBusy||mode==='db')return;const q=Q.get();if(!q.length)return;
- if(!navigator.onLine){if(manuell)toast('Kein Netz – Upload startet automatisch, sobald wieder Empfang da ist');return}
- if(!MS.bereit()||!(await MS.token(!!manuell))){if(manuell)toast('Bitte im Archiv bei Microsoft anmelden');return}
+ if(!navigator.onLine){if(manuell)toast('Keine Verbindung – der Upload startet automatisch, sobald wieder Empfang besteht.');return}
+ if(!MS.bereit()||!(await MS.token(!!manuell))){if(manuell)toast('Bitte melden Sie sich im Archiv bei Microsoft an.');return}
  qBusy=true;qUI();let ok=0;
  try{for(const it of q){try{
    if(it.t==='rec'){const rec=(LS.get('arch')||[]).find(x=>x.id===it.id);if(rec){await kAblage(rec);await odPutRec(rec);arch=(LS.get('arch')||[]).map(x=>x.id===rec.id?rec:x);LS.set('arch',arch);if(draft&&draft.id===rec.id){draft.forms=clone(rec.forms);draft.pdfUrl=rec.pdfUrl;saveDraft()}}}
@@ -1458,7 +1481,7 @@ let mgCache=[];
 async function renderMg(){let recs=[];try{recs=(await allRecs()).map(norm)}catch(e){}const all=mgList(recs),objs=[...new Set(all.map(m=>m.r.kopf.objekt||'ohne Objekt'))].sort((a,b)=>a.localeCompare(b)),so=$('#mgObj').value;
  $('#mgObj').innerHTML='<option value="">alle Objekte</option>'+objs.map(o=>`<option${o===so?' selected':''}>${esc(o)}</option>`).join('');
  mgCache=all.filter(m=>(!$('#mgObj').value||(m.r.kopf.objekt||'ohne Objekt')===$('#mgObj').value)&&($('#mgAll').checked||!m.x.beh));
- if(!mgCache.length){$('#mgList').innerHTML=`<div class="card"><p class="small" style="margin:0">${all.length?'Keine offenen Mängel – sauber! 👍':'Noch keine Mängel erfasst.'}</p></div>`;return}
+ if(!mgCache.length){$('#mgList').innerHTML=`<div class="card"><p class="small" style="margin:0">${all.length?'Es liegen keine offenen Mängel vor.':'Es wurden noch keine Mängel erfasst.'}</p></div>`;return}
  $('#mgList').innerHTML=mgCache.map((m,i)=>{const b=m.x.beh;return`<div class="card mg${b?' done':''}" data-mg="${i}"><div class="mh"><span><b>${esc(m.r.kopf.objekt||'ohne Objekt')}</b> · ${esc(m.p.cat)}</span><span>festgestellt ${esc(fmtD(m.r.kopf.datum))} ${b?`<span class="okb">behoben ${esc(fmtD(b.d))}</span>`:`<span class="bad">offen seit ${Math.max(0,tage(m.r.kopf.datum||today(),today()))} Tagen</span>`}</span></div>
   <div class="mt">${esc(m.p.t||'(ohne Text)')}</div>${m.x.b?`<div class="small">Bemerkung: ${esc(m.x.b)}</div>`:''}${b&&b.txt?`<div class="small">✓ ${esc(b.txt)}</div>`:''}
   <div class="ph">${(m.x.fotos||[]).map(ft=>`<div data-vf="${esc(ft.id)}"><span>vorher ${String(ft.nr).padStart(2,'0')}</span></div>`).join('')}${(b&&b.fotos||[]).map(ft=>`<div data-nf="${esc(ft.id)}"><span>nachher ${String(ft.nr).padStart(2,'0')}</span></div>`).join('')}</div>
@@ -1526,25 +1549,25 @@ $('#kFotoIn').onchange=async e=>{const files=[...e.target.files];e.target.value=
 async function kFotoDel(fi,pid,fid){const f=draft.forms[fi],r=f.res[pid];if(!r||!r.fotos)return;const ft=r.fotos.find(x=>x.id===fid);if(!ft||!(await ask('Foto entfernen?',`Foto ${String(ft.nr).padStart(2,'0')} wird aus der Kontrolle entfernt${ft.up?' und in OneDrive gelöscht':''}.`,'Entfernen')))return;
  if(ft.up&&MS.bereit())MS.api('DELETE',`${kDir(draft)}/${encodeURIComponent(kFotoName(draft,ft))}`).catch(()=>{});r.fotos=r.fotos.filter(x=>x!==ft);idbDel(fid);saveDraft();renderKontrolle()}
 async function kAblage(rec){const offen=kFotos(rec).filter(x=>!x.ft.up);let i=0;
- for(const x of offen){toast(`Lade Fotos nach OneDrive … ${++i}/${offen.length}`);const b=await idbGet(x.ft.id);if(b){await odPut(`${kDir(rec)}/${encodeURIComponent(kFotoName(rec,x.ft))}`,b,'image/jpeg');x.ft.up=true}}
+ for(const x of offen){toast(`Fotos werden übertragen … ${++i}/${offen.length}`);const b=await idbGet(x.ft.id);if(b){await odPut(`${kDir(rec)}/${encodeURIComponent(kFotoName(rec,x.ft))}`,b,'image/jpeg');x.ft.up=true}}
  const pdf=await buildPdf(rec);if(pdf){const it=await odPut(`${kDir(rec)}/${encodeURIComponent(pdf.fn)}`,pdf.blob,'application/pdf');if(it&&it.webUrl)rec.pdfUrl=it.webUrl}}
 
 /* ---------- Nachkontrolle in den Kalender ---------- */
 function kalDaten(r){const ort=r.kopf.adresse||r.kopf.objekt||'',titel=`Nachkontrolle – ${r.kopf.objekt||'ohne Objekt'}`;
  const txt=`Nachkontrolle zur ${r.forms[0].name} vom ${fmtD(r.kopf.datum)}${r.kopf.auftraggeber?' (Auftraggeber: '+r.kopf.auftraggeber+')':''}.\nMaßnahme: ${r.mass.text||'–'}\nVerantwortlich: ${r.mass.wer||'–'}\nProtokoll in der App: Archiv → ${fmtD(r.kopf.datum)} · ${r.kopf.objekt||''}`;return{ort,titel,txt}}
 async function kalLoeschen(r){if(!r.kal)return'';const id=r.kal.id;r.kal=null;
- if(!id)return' – den Termin aus der Kalenderdatei bitte selbst löschen';if(!MS.bereit())return' – Termin konnte ohne Microsoft-Anmeldung nicht gelöscht werden';
+ if(!id)return' – den Termin aus der Kalenderdatei bitte manuell löschen';if(!MS.bereit())return' – Termin konnte ohne Microsoft-Anmeldung nicht gelöscht werden';
  try{await MS.api('DELETE',`/me/events/${encodeURIComponent(id)}`);return', Termin gelöscht'}catch(e){if(e.status===404)return', Termin war schon gelöscht';r.kal={id,frist:''};return' – Termin konnte nicht gelöscht werden'}}
 async function kalEintragen(r,btn){const k=kalDaten(r),f=r.mass.frist;if(!/^\d{4}-\d\d-\d\d$/.test(f))return;
- if(r.kal&&r.kal.frist===f&&!(await ask('Termin erneut eintragen?','Für diese Frist ist schon ein Termin eingetragen. Soll er aktualisiert werden?','Aktualisieren')))return;
- if(MS.bereit()){btn.disabled=true;btn.textContent='Trage ein …';try{
+ if(r.kal&&r.kal.frist===f&&!(await ask('Termin erneut eintragen?','Für diese Frist ist bereits ein Termin eingetragen. Soll er aktualisiert werden?','Aktualisieren')))return;
+ if(MS.bereit()){btn.disabled=true;btn.textContent='Wird eingetragen …';try{
    let link=r.pdfUrl||'';if(!link){try{await kAblage(r);link=r.pdfUrl||''}catch(e){}}
    const ev={subject:k.titel,location:{displayName:k.ort},start:{dateTime:f+'T12:00:00',timeZone:'Europe/Berlin'},end:{dateTime:f+'T16:00:00',timeZone:'Europe/Berlin'},
     body:{contentType:'HTML',content:esc(k.txt).replace(/\n/g,'<br>')+(link?`<br><br>Protokoll (PDF): <a href="${esc(link)}">${esc(link)}</a>`:'')}};
    let res=null;if(r.kal&&r.kal.id){try{res=await MS.api('PATCH',`/me/events/${encodeURIComponent(r.kal.id)}`,JSON.stringify(ev))}catch(e){if(e.status!==404)throw e}}
    if(!res||!res.id)res=await MS.api('POST','/me/events',JSON.stringify(ev));
    r.kal={id:res.id,frist:f};await putRec(r);toast('Im Outlook-Kalender eingetragen'+(link?' – mit Link zum PDF':''));renderFristen()}
-  catch(e){btn.disabled=false;btn.textContent='In Kalender';toast(e.status===403?'Kein Kalenderzugriff – bitte im Archiv neu bei Microsoft anmelden':'Kalender: '+e.message)}return}
+  catch(e){btn.disabled=false;btn.textContent='In Kalender';toast(e.status===403?'Kein Kalenderzugriff – bitte melden Sie sich im Archiv erneut bei Microsoft an.':'Kalender: '+e.message)}return}
  const z=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),d=f.replace(/-/g,''),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kontrollprotokoll//DE','BEGIN:VEVENT',`UID:${r.id}-${d}@kontrollprotokoll`,`DTSTAMP:${now}`,`DTSTART;TZID=Europe/Berlin:${d}T120000`,`DTEND;TZID=Europe/Berlin:${d}T160000`,`SUMMARY:${z(k.titel)}`,`LOCATION:${z(k.ort)}`,`DESCRIPTION:${z(k.txt)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
  if(await dlFile(`Nachkontrolle_${f}_${safe(r.kopf.objekt||'Objekt')}.ics`,new Blob([ics],{type:'text/calendar'}))){toast('Kalenderdatei erstellt – öffnen, um den Termin zu übernehmen');r.kal={id:'',frist:f};await putRec(r);renderFristen()}}
@@ -1552,13 +1575,29 @@ async function kalEintragen(r,btn){const k=kalDaten(r),f=r.mass.frist;if(!/^\d{4
 /* ---------- Kopfzeile fest ---------- */
 {const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
 
+/* ---------- Vor / Zurück ---------- */
+const VN={start:'Start',kontrolle:'Formular',pruefpunkte:'Prüfpunkte',archiv:'Archiv',kunden:'Kunden',objekte:'Objekte',personal:'Personal',auswertung:'Auswertung',sperre:'App-Sperre',maengel:'Mängel',ereignis:'Ereignisbericht'};
+const NAV={s:[],i:-1,own:false};
+try{const n=JSON.parse(sessionStorage.getItem('kp_nav')||'null');if(n&&Array.isArray(n.s)){NAV.s=n.s;NAV.i=n.i}}catch(e){}
+const navSave=()=>{try{sessionStorage.setItem('kp_nav',JSON.stringify({s:NAV.s,i:NAV.i}))}catch(e){}};
+const navCur=()=>{const v=location.hash.slice(1);return V.includes(v)?v:'start'};
+const navOk=v=>v&&(v!=='ereignis'||!!edraft);
+function navPush(){const v=navCur();if(NAV.own){NAV.own=false;navUI();return}if(NAV.s[NAV.i]===v){navUI();return}NAV.s=NAV.s.slice(0,NAV.i+1);NAV.s.push(v);if(NAV.s.length>40)NAV.s=NAV.s.slice(-40);NAV.i=NAV.s.length-1;navSave();navUI()}
+function navZiel(d){let i=NAV.i+d;while(i>=0&&i<NAV.s.length&&(!navOk(NAV.s[i])||NAV.s[i]===navCur()))i+=d;return i>=0&&i<NAV.s.length?i:-1}
+function navUI(){const b=navZiel(-1),f=navZiel(1),cur=navCur(),bv=b>=0?NAV.s[b]:(cur!=='start'?'start':null),fv=f>=0?NAV.s[f]:null;
+ $('#bBack').disabled=!bv;$('#bFwd').disabled=!fv;$('#bBackT').textContent=bv?VN[bv]||'Zurück':'Zurück';$('#bFwdT').textContent=fv?VN[fv]||'Vor':'Vor';
+ $('#bBack').title=bv?'Zurück zu: '+(VN[bv]||bv):'Zurück';$('#bFwd').title=fv?'Weiter zu: '+(VN[fv]||fv):'Vor'}
+function navGo(d){const i=navZiel(d);if(i<0){if(d<0&&navCur()!=='start'){location.hash='start'}return}NAV.i=i;NAV.own=true;navSave();location.hash=NAV.s[i];scrollTo(0,0)}
+$('#bBack').onclick=()=>navGo(-1);$('#bFwd').onclick=()=>navGo(1);
+window.addEventListener('hashchange',navPush);
+
 /* ---------- Ansichten ---------- */
 const V=['start','kontrolle','pruefpunkte','archiv','kunden','objekte','ereignis','personal','auswertung','sperre','maengel'];
 function route(){let v=V.includes(location.hash.slice(1))?location.hash.slice(1):(hasData(draft)?'kontrolle':'start');if(v==='kontrolle'&&mode!=='wait'&&!draft){draft=freshDraft();saveDraft()}
  V.forEach(k=>{$('#v-'+k).hidden=k!==v;const tb=$('#t-'+k);if(tb){if(k===v)tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}});
  if(mode==='wait'){if(v==='start')renderStart();return}
  if(v==='ereignis'&&!edraft){location.hash='start';return}if(v==='ereignis')renderEreignis();if(v==='kunden'||v==='objekte'||v==='personal')renderStamm(v);if(v==='auswertung')renderAusw();if(v==='sperre')renderSperre();if(v==='maengel')renderMg();lockUI();if(v==='start')renderStart();if(v==='kontrolle')renderKontrolle();if(v==='pruefpunkte')renderEditor();if(v==='archiv'){loadArch();renderEArch()}}
-if(!msPopup){window.addEventListener('hashchange',route);route();init();renderOd()}
+if(!msPopup){window.addEventListener('hashchange',route);route();navPush();init();renderOd()}
 }
 </script>
 </body>
