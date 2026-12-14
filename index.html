@@ -899,7 +899,7 @@ const OUT={
   await dlFile(outPdf.fn,outPdf.blob);location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt+'\n\n(PDF bitte anhängen: '+outPdf.fn+')')}`;return true}};
 
 /* ---------- Microsoft-Anmeldung (wie AC Office, OAuth 2.0 mit PKCE) ---------- */
-const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'https://graph.microsoft.com/v1.0',SCOPE:'openid profile offline_access User.Read Files.ReadWrite',
+const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'https://graph.microsoft.com/v1.0',SCOPE:'openid profile offline_access User.Read Files.ReadWrite Calendars.ReadWrite',
  ID:'61a90ad3-7b9b-40b5-bf0c-51f9b131cf86',K_TOKEN:'kp-ms-token',K_PKCE:'kp-ms-pkce',K_CODE:'kp-ms-code',
  redirect:()=>location.origin+location.pathname,
  ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}},
@@ -1120,8 +1120,9 @@ async function renderFristen(){const el=$('#fristen');if(!el||mode==='wait')retu
  fristRecs=list.map(norm).filter(r=>status(r).k==='nach'&&/^\d{4}-\d\d-\d\d$/.test(r.mass.frist)).sort((a,b)=>a.mass.frist.localeCompare(b.mass.frist));
  if(!fristRecs.length){el.innerHTML='';return}const t=today();
  el.innerHTML=`<section class="card fr"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2>Offene Nachkontrollen</h2><span class="small">${fristRecs.length} mit Frist</span></div><div class="frl">${fristRecs.map(r=>{const n=tage(t,r.mass.frist),cls=n<0?'over':n<=3?'soon':'',lab=n<0?(-n)+(n===-1?' Tag':' Tage')+' überfällig':n===0?'heute fällig':n===1?'morgen fällig':'in '+n+' Tagen';
-  return`<div class="fri ${cls}" data-fr="${esc(r.id)}"><div class="fd"><b>${esc(fmtD(r.mass.frist))}</b><span>${lab}</span></div><div class="fx"><b>${esc(r.kopf.objekt||'ohne Objekt')}</b><span>${esc(r.forms[0].name)} · Kontrolle vom ${esc(fmtD(r.kopf.datum))}${r.mass.wer?' · '+esc(r.mass.wer):''}</span>${r.mass.text?`<span>${esc(String(r.mass.text).slice(0,120))}</span>`:''}</div><div class="fa"><button data-fopen>Öffnen</button><button class="pri" data-fnach>Nachkontrolle starten</button><button class="ghost" data-ferl>Erledigt</button></div></div>`}).join('')}</div></section>`}
+  return`<div class="fri ${cls}" data-fr="${esc(r.id)}"><div class="fd"><b>${esc(fmtD(r.mass.frist))}</b><span>${lab}</span></div><div class="fx"><b>${esc(r.kopf.objekt||'ohne Objekt')}</b><span>${esc(r.forms[0].name)} · Kontrolle vom ${esc(fmtD(r.kopf.datum))}${r.mass.wer?' · '+esc(r.mass.wer):''}</span>${r.mass.text?`<span>${esc(String(r.mass.text).slice(0,120))}</span>`:''}</div><div class="fa"><button data-fkal title="Termin am Fristtag 12–16 Uhr">${r.kal&&r.kal.frist===r.mass.frist?'✓ Im Kalender':'In Kalender'}</button><button data-fopen>Öffnen</button><button class="pri" data-fnach>Nachkontrolle starten</button><button class="ghost" data-ferl>Erledigt</button></div></div>`}).join('')}</div></section>`}
 $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=fristRecs.find(x=>x.id===b.closest('[data-fr]').dataset.fr);if(!r)return;
+ if(b.hasAttribute('data-fkal')){kalEintragen(r,b);return}
  if(b.hasAttribute('data-fopen')){draft=clone(r);delete draft.ts;closed.clear();saveDraft();location.hash='kontrolle';return}
  if(b.hasAttribute('data-ferl')){if(!(await ask('Nachkontrolle erledigt?',`Die Frist für ${r.kopf.objekt||'diese Kontrolle'} (${fmtD(r.mass.frist)}) wird aus der Liste entfernt. Die Kontrolle gilt dann als abgeschlossen.`,'Erledigt')))return;r.nachErl=true;await putRec(r);toast('Als erledigt markiert');renderFristen();return}
  if(b.hasAttribute('data-fnach')){if(hasData(draft)&&!(['done','nach'].includes(status(draft).k)&&draft.id)&&!(await ask('Neue Kontrolle starten?','Das offene Formular wird geleert. Gespeicherte Kontrollen im Archiv bleiben erhalten.','Neu starten')))return;
@@ -1140,6 +1141,23 @@ async function quitApp(){if(!(await ask('App beenden?','Offene Eingaben sind auf
  window.close();setTimeout(()=>{location.hash='start';toast('Zum Schließen die App in der Übersicht der geöffneten Apps wegwischen')},400)}
 $('#bQuit').onclick=quitApp;$('#fsQuit').onclick=quitApp;
 {const ft=$('#ftr');const setF=()=>document.documentElement.style.setProperty('--fh',ft.offsetHeight+'px');new ResizeObserver(setF).observe(ft);setF()}
+
+/* ---------- Nachkontrolle in den Kalender ---------- */
+function kalDaten(r){const ort=r.kopf.adresse||r.kopf.objekt||'',titel=`Nachkontrolle – ${r.kopf.objekt||'ohne Objekt'}`;
+ const txt=`Nachkontrolle zur ${r.forms[0].name} vom ${fmtD(r.kopf.datum)}${r.kopf.auftraggeber?' (Auftraggeber: '+r.kopf.auftraggeber+')':''}.\nMaßnahme: ${r.mass.text||'–'}\nVerantwortlich: ${r.mass.wer||'–'}\nProtokoll in der App: Archiv → ${fmtD(r.kopf.datum)} · ${r.kopf.objekt||''}`;return{ort,titel,txt}}
+async function kalEintragen(r,btn){const k=kalDaten(r),f=r.mass.frist;if(!/^\d{4}-\d\d-\d\d$/.test(f))return;
+ if(r.kal&&r.kal.frist===f&&!(await ask('Termin erneut eintragen?','Für diese Frist ist schon ein Termin eingetragen. Soll er aktualisiert werden?','Aktualisieren')))return;
+ if(MS.bereit()){btn.disabled=true;btn.textContent='Trage ein …';try{
+   let link='';try{const pdf=await buildPdf(r);if(pdf){const it=await odPut(`/me/drive/root:/Kontroll_App/04_Protokolle/${encodeURIComponent(pdf.fn)}`,pdf.blob,'application/pdf');link=it&&it.webUrl||''}}catch(e){}
+   const ev={subject:k.titel,location:{displayName:k.ort},start:{dateTime:f+'T12:00:00',timeZone:'Europe/Berlin'},end:{dateTime:f+'T16:00:00',timeZone:'Europe/Berlin'},
+    body:{contentType:'HTML',content:esc(k.txt).replace(/\n/g,'<br>')+(link?`<br><br>Protokoll (PDF): <a href="${esc(link)}">${esc(link)}</a>`:'')}};
+   let res=null;if(r.kal&&r.kal.id){try{res=await MS.api('PATCH',`/me/events/${encodeURIComponent(r.kal.id)}`,JSON.stringify(ev))}catch(e){if(e.status!==404)throw e}}
+   if(!res||!res.id)res=await MS.api('POST','/me/events',JSON.stringify(ev));
+   r.kal={id:res.id,frist:f};await putRec(r);toast('Im Outlook-Kalender eingetragen'+(link?' – mit Link zum PDF':''));renderFristen()}
+  catch(e){btn.disabled=false;btn.textContent='In Kalender';toast(e.status===403?'Kein Kalenderzugriff – bitte im Archiv neu bei Microsoft anmelden':'Kalender: '+e.message)}return}
+ const z=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),d=f.replace(/-/g,''),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kontrollprotokoll//DE','BEGIN:VEVENT',`UID:${r.id}-${d}@kontrollprotokoll`,`DTSTAMP:${now}`,`DTSTART;TZID=Europe/Berlin:${d}T120000`,`DTEND;TZID=Europe/Berlin:${d}T160000`,`SUMMARY:${z(k.titel)}`,`LOCATION:${z(k.ort)}`,`DESCRIPTION:${z(k.txt)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ if(await dlFile(`Nachkontrolle_${f}_${safe(r.kopf.objekt||'Objekt')}.ics`,new Blob([ics],{type:'text/calendar'}))){toast('Kalenderdatei erstellt – öffnen, um den Termin zu übernehmen');r.kal={id:'',frist:f};await putRec(r);renderFristen()}}
 
 /* ---------- Kopfzeile fest ---------- */
 {const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
