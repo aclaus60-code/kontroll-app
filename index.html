@@ -1350,7 +1350,7 @@ async function buildEPdf(rec){if(!window.jspdf){toast('PDF-Modul nicht geladen')
  return{fn:eOrdner(rec)+'_Bericht.pdf',blob:d.output('blob'),rec}}
 
 
-if(/kptest/.test(location.search))window.__kp={buildPdf,allRecs};
+if(/kptest/.test(location.search))window.__kp={buildPdf,allRecs,buildReport:()=>buildReport()};
 /* ---------- Fristen auf der Startseite ---------- */
 async function allRecs(){if(mode==='db'){const s=await db.collection(base).get();return s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_'))}return LS.get('arch')||[]}
 async function putRec(rec){if(mode==='db'){await db.doc(base+'/'+rec.id).set(rec);return}const a=(LS.get('arch')||[]).filter(x=>x.id!==rec.id);a.push(rec);a.sort((x,y)=>(y.ts||0)-(x.ts||0));LS.set('arch',a);arch=a;if(MS.bereit()){if(!navigator.onLine){Q.add('rec',rec.id);return}try{await odPutRec(rec)}catch(e){Q.add('rec',rec.id)}}}
@@ -1480,7 +1480,7 @@ $('#mBehOk').onclick=async()=>{const m=behM;if(!m)return;const btn=$('#mBehOk');
   await putRec(r);behF=[];$('#mBeh').hidden=true;toast('Mangel als behoben gespeichert');renderMg();mgCount()}finally{btn.disabled=false}};
 async function kMgUI(){const el=$('#kMg');if(!el||!draft)return;el.innerHTML='';if(!draft.kopf.objekt&&!draft.kopf.objektId)return;const d=draft,k=objKey(d);let recs=[];try{recs=(await allRecs()).map(norm).filter(r=>r.id!==d.id&&objKey(r)===k)}catch(e){}
  const offen=mgList(recs).filter(m=>!m.x.beh);if(d!==draft||!offen.length)return;const da=new Set(FL(d).flatMap(([f])=>ptAll(f).map(p=>p.id)));
- el.innerHTML=`<div class="card kmg"><b>${offen.length} offene${offen.length>1?'':'r'} Mangel${offen.length>1?' (Mängel)':''} an diesem Objekt</b><div class="small">Mit i.O. bewertet, gilt der Mangel nach dem Speichern als behoben.</div><ul>${offen.slice(0,12).map(m=>`<li>${esc(m.p.t)} <span class="small">(${esc(fmtD(m.r.kopf.datum))})</span>${da.has(m.p.id)?` – <a href="#" data-gopt="${esc(m.p.id)}">zum Prüfpunkt</a>`:''}</li>`).join('')}</ul></div>`}
+ el.innerHTML=`<div class="card kmg"><b>${offen.length>1?offen.length+' offene Mängel':'1 offener Mangel'} an diesem Objekt</b><div class="small">Mit i.O. bewertet, gilt der Mangel nach dem Speichern als behoben.</div><ul>${offen.slice(0,12).map(m=>`<li>${esc(m.p.t)} <span class="small">(${esc(fmtD(m.r.kopf.datum))})</span>${da.has(m.p.id)?` – <a href="#" data-gopt="${esc(m.p.id)}">zum Prüfpunkt</a>`:''}</li>`).join('')}</ul></div>`}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gopt]');if(!a)return;e.preventDefault();const el=$(`.pt[data-p="${a.dataset.gopt}"]`);if(el){el.closest('details')&&(el.closest('details').open=true);el.scrollIntoView({behavior:'smooth',block:'center'})}});
 
 /* ---------- Bericht an den Auftraggeber ---------- */
