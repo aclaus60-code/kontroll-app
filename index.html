@@ -135,7 +135,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
  .shell{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
  .side{display:none}
  .strip{display:flex;position:sticky;top:var(--hh);z-index:6;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
- .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;gap:8px;align-items:center;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
+ .bbar{display:flex;position:fixed;left:0;right:0;bottom:var(--fh);z-index:8;gap:8px;align-items:center;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
  .bbar .qchip{background:var(--yel);color:var(--yink);border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:800;white-space:nowrap}
  .bbar button{flex:1}
 }
@@ -328,7 +328,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 .foto input{min-height:36px;font-size:14px;padding:6px 10px}
 .foto .fr2{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
 .foto .fr2 button{min-height:30px;font-size:13px;padding:0 8px}
-.ebar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;justify-content:flex-end;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
+.ebar{position:fixed;left:0;right:0;bottom:var(--fh);z-index:8;display:flex;gap:8px;justify-content:flex-end;padding:10px max(3vw,14px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 18px rgba(20,30,40,.08)}
 .ebar button{min-width:120px}
 @media(max-width:560px){.ebar button{flex:1;min-width:0}}
 </style>
@@ -354,7 +354,7 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
 .box .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
 .sheet{place-items:end center;padding:0}
 .sheet .box{border-radius:20px 20px 0 0;width:min(100%,560px);max-height:80vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(var(--fh) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
 </style>
 <div class="modal" id="mPen" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mPenT">
  <h2 id="mPenT">Handschriftliche Bemerkung</h2><p class="small" id="mPenS" style="margin:4px 0 2px"></p><p class="small" style="margin:0 0 10px">Nur S Pen oder Maus – Fingereingaben werden ignoriert.</p>
@@ -421,6 +421,24 @@ details.mod>summary .prog{grid-column:1/-1;margin-top:2px;color:var(--ok);height
   <div class="btns"><button id="outClose">Fertig</button><button class="pri" id="outNext" hidden></button></div>
  </div>
 </div></div>
+<style>
+:root{--fh:58px}
+body{padding-bottom:var(--fh)}
+.ftr{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px max(3vw,14px) calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);box-shadow:0 -1px 0 var(--line)}
+.ftr .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftr .fb{display:flex;gap:8px}
+.ftr button{min-height:40px;display:inline-flex;align-items:center;gap:8px}
+.ftr .quit{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.fsctl{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:50;display:flex;gap:6px}
+.fsctl button{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;display:grid;place-items:center;box-shadow:var(--sh)}
+.fsctl .x{background:#d64541;border-color:#d64541;color:#fff}
+.fsctl .min{background:var(--card)}
+@media(max-width:420px){.ftr .small{display:none}.ftr .fb{flex:1}.ftr button{flex:1;justify-content:center}}
+</style>
+<footer class="ftr" id="ftr"><span class="small">Kontrollprotokoll</span><div class="fb">
+ <button id="bFull" title="Vollbildmodus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+ <button id="bQuit" class="quit" title="App beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Beenden</button></div></footer>
+<div class="fsctl" id="fsCtl" hidden><button class="min" id="fsMin" title="Vollbild beenden" aria-label="Vollbild beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="x" id="fsQuit" title="App beenden" aria-label="App beenden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1109,6 +1127,18 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
   const d=newDraft(TY(r.forms[0].type)?r.forms[0].type:types[0].id);['objekt','objektId','adresse','auftraggeber','kundeId','ansprech','dienstleister','person','pid','posten','kontrolleur'].forEach(k=>{if(r.kopf[k])d.kopf[k]=r.kopf[k]});d.kopf.anlass='Nachkontrolle';d.firma=clone(r.firma||d.firma);d.nachVon=r.id;
   d.forms[0].extra.push({id:uid('x'),t:`Maßnahme aus der Kontrolle vom ${fmtD(r.kopf.datum)} umgesetzt${r.mass.text?': '+String(r.mass.text).slice(0,200):''}`,r:''});
   draft=d;closed.clear();saveDraft();location.hash='kontrolle';scrollTo(0,0);toast('Nachkontrolle angelegt – nach dem Speichern verschwindet die Frist aus der Liste')}});
+
+/* ---------- Fußzeile: Vollbild und Beenden ---------- */
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsUI(){const f=isFull();$('#fsCtl').hidden=!f;$('#bFull').hidden=f}
+document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
+$('#bFull').onclick=async()=>{const el=document.documentElement;try{await(el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen())}catch(e){toast('Vollbild ist hier nicht möglich')}fsUI()};
+$('#fsMin').onclick=async()=>{try{await(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}fsUI()};
+async function quitApp(){if(!(await ask('App beenden?','Offene Eingaben sind auf diesem Gerät gesichert und beim nächsten Start wieder da.','Beenden')))return;
+ if(draft){clearTimeout(dT);LS.set('draft',draft)}saveE();try{if(isFull())await document.exitFullscreen()}catch(e){}
+ window.close();setTimeout(()=>{location.hash='start';toast('Zum Schließen die App in der Übersicht der geöffneten Apps wegwischen')},400)}
+$('#bQuit').onclick=quitApp;$('#fsQuit').onclick=quitApp;
+{const ft=$('#ftr');const setF=()=>document.documentElement.style.setProperty('--fh',ft.offsetHeight+'px');new ResizeObserver(setF).observe(ft);setF()}
 
 /* ---------- Kopfzeile fest ---------- */
 {const hd=document.getElementById('hdr');const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');const hro=new ResizeObserver(setH);hro.observe(hd);setH()}
