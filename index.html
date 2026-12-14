@@ -433,6 +433,7 @@ body{padding-bottom:var(--fh)}
 .fsctl button{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;display:grid;place-items:center;box-shadow:var(--sh)}
 .fsctl .x{background:#d64541;border-color:#d64541;color:#fff}
 .fsctl .min{background:var(--card)}
+@media(min-width:561px){.isfs .top{padding-right:calc(max(3vw,14px) + 96px)}}
 @media(max-width:420px){.ftr .small{display:none}.ftr .fb{flex:1}.ftr button{flex:1;justify-content:center}}
 </style>
 <footer class="ftr" id="ftr"><span class="small">Kontrollprotokoll</span><div class="fb">
@@ -1130,7 +1131,7 @@ $('#fristen').addEventListener('click',async e=>{const b=e.target.closest('butto
 
 /* ---------- Fußzeile: Vollbild und Beenden ---------- */
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function fsUI(){const f=isFull();$('#fsCtl').hidden=!f;$('#bFull').hidden=f}
+function fsUI(){const f=isFull();document.body.classList.toggle('isfs',f);$('#fsCtl').hidden=!f;$('#bFull').hidden=f}
 document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
 $('#bFull').onclick=async()=>{const el=document.documentElement;try{await(el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen())}catch(e){toast('Vollbild ist hier nicht möglich')}fsUI()};
 $('#fsMin').onclick=async()=>{try{await(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}fsUI()};
