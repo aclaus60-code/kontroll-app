@@ -778,7 +778,7 @@ window.addEventListener('pagehide',()=>LKA.lockNow());
 const LK_ASK=180000,LK_GRACE=30000;
 ['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>document.addEventListener(t,()=>{if($('#lkAsk').hidden)LKA.last=Date.now()},{capture:true,passive:true}));
 function lkAskHide(){$('#lkAsk').hidden=true}
-$('#lkAskOk').onclick=()=>{LKA.last=Date.now();lkAskHide();toast('Sperrzeit zurückgesetzt')};
+$('#lkAskOk').onclick=()=>{LKA.last=Date.now();lkAskHide();try{lkTick()}catch(e){}toast('Sperrzeit zurückgesetzt')};
 function lkIdle(){const c=LKA.c();if(!(c.on&&c.hash)||LKA.locked){lkAskHide();return}
  if(LKA.pause>Date.now()||document.visibilityState!=='visible'){lkAskHide();return}
  const idle=Date.now()-LKA.last;
