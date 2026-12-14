@@ -475,7 +475,7 @@ body{padding-bottom:var(--fh)}
  <div class="card sdh"><div><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><h2 style="margin-top:4px">App-Sperre</h2></div></div>
  <div class="card" style="margin-top:16px"><div class="lkrow"><div><b>Sperre mit PIN</b><div class="small" id="lsStat">Aus</div></div><button class="pri" id="lsOn">Einschalten</button></div>
   <div class="lkrow" id="lsPinRow" hidden><div><b>PIN ändern</b><div class="small">4 Ziffern</div></div><button id="lsPin">Ändern</button></div>
-  <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Versand über dein Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work.ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
+  <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Versand über dein Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work-ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
   <div class="lkrow" id="lsFpRow" hidden><div><b>Fingerabdruck</b><div class="small" id="lsFpStat">Nicht eingerichtet</div></div><button id="lsFp">Einrichten</button></div></div>
  <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Gesperrt wird beim Start, sobald du die App verlässt oder schließt, und nach 3 Minuten ohne Bedienung. Mit „Sperren“ unten in der Leiste sperrst du sofort.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN, die PIN bleibt als Ausweg, falls der Sensor nicht erkennt. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Beim Foto aufnehmen, Teilen oder Drucken wird nicht gesperrt.</p></div>
 </main>
@@ -667,7 +667,7 @@ $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(LKA.pin.length>=4)return;LKA.pin+=b.dataset.d;LKA.dots();if(LKA.pin.length===4)setTimeout(()=>LKA.full(),120)});
 document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.closest&&e.target.closest('input,textarea'))return;if(/^[0-9]$/.test(e.key)&&LKA.pin.length<4&&!$('#lkPad button').disabled){LKA.pin+=e.key;LKA.dots();if(LKA.pin.length===4)setTimeout(()=>LKA.full(),120)}else if(e.key==='Backspace'){LKA.pin=LKA.pin.slice(0,-1);LKA.dots()}e.stopPropagation()},true);
 $('#lkCancel').onclick=()=>{LKA.hide();LKA.res&&LKA.res(null)};
-const LKMAIL=()=>LKA.c().mail||'work.ac@mail.de';
+const LKMAIL=()=>LKA.c().mail||'work-ac@mail.de';
 const sha=async s=>LKA.b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 function lkForgotUI(){const r=LS.get('lockReset'),aktiv=r&&r.exp>Date.now();$('#lkWarn').hidden=false;$('#lkMsLogin').hidden=true;$('#lkCodeBox').hidden=!aktiv;
  if(!MS.bereit()){$('#lkRmsg').innerHTML='Für den Bestätigungslink muss die App mit deinem Microsoft-Konto angemeldet sein. Darüber wird die E-Mail verschickt.';$('#lkMail').hidden=true;$('#lkMsLogin').hidden=false;return}
