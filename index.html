@@ -475,6 +475,7 @@ body{padding-bottom:var(--fh)}
  <div class="card sdh"><div><a href="#start" class="small" style="color:var(--acc);text-decoration:none;font-weight:600">← Start</a><h2 style="margin-top:4px">App-Sperre</h2></div></div>
  <div class="card" style="margin-top:16px"><div class="lkrow"><div><b>Sperre mit PIN</b><div class="small" id="lsStat">Aus</div></div><button class="pri" id="lsOn">Einschalten</button></div>
   <div class="lkrow" id="lsPinRow" hidden><div><b>PIN ändern</b><div class="small">4 Ziffern</div></div><button id="lsPin">Ändern</button></div>
+  <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Versand über dein Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work.ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
   <div class="lkrow" id="lsFpRow" hidden><div><b>Fingerabdruck</b><div class="small" id="lsFpStat">Nicht eingerichtet</div></div><button id="lsFp">Einrichten</button></div></div>
  <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Gesperrt wird beim Start, sobald du die App verlässt oder schließt, und nach 3 Minuten ohne Bedienung. Mit „Sperren“ unten in der Leiste sperrst du sofort.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN, die PIN bleibt als Ausweg, falls der Sensor nicht erkennt. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Beim Foto aufnehmen, Teilen oder Drucken wird nicht gesperrt.</p></div>
 </main>
@@ -499,7 +500,13 @@ html.locked body{overflow:hidden}
  <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
  <div class="lkpad" id="lkPad"></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="lkForgot">PIN vergessen?</button><button class="ghost" id="lkCancel" hidden>Abbrechen</button></div>
- <div class="lkw" id="lkWarn" hidden><p class="small" style="margin:0;line-height:1.5">Ohne PIN lässt sich die Sperre nur aufheben, indem alle Daten der App <b>auf diesem Gerät</b> gelöscht werden. Was bereits in OneDrive liegt, bleibt erhalten und kommt nach der Anmeldung zurück. Nicht abgeglichene Entwürfe gehen verloren.</p><button class="danger" id="lkWipe" style="background:var(--bad);color:#fff;border:0">Daten auf diesem Gerät löschen</button><button class="ghost" id="lkWarnNo">Zurück</button></div>
+ <div class="lkw" id="lkWarn" hidden>
+  <p class="small" id="lkRmsg" style="margin:0;line-height:1.5"></p>
+  <button class="pri" id="lkMail">Bestätigungslink senden</button>
+  <button id="lkMsLogin" hidden>Mit Microsoft anmelden</button>
+  <div id="lkCodeBox" hidden style="display:grid;gap:8px"><input id="lkCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-stelliger Code aus der E-Mail" style="text-align:center;font-size:20px;letter-spacing:.2em"><button id="lkCodeOk">Code bestätigen</button></div>
+  <details style="text-align:left"><summary class="small" style="cursor:pointer">Kein Zugriff auf die E-Mail?</summary><p class="small" style="margin:8px 0;line-height:1.5">Dann lässt sich die Sperre nur aufheben, indem alle Daten der App <b>auf diesem Gerät</b> gelöscht werden. Was bereits in OneDrive liegt, bleibt erhalten und kommt nach der Anmeldung zurück. Nicht abgeglichene Entwürfe gehen verloren.</p><button id="lkWipe" style="background:var(--bad);color:#fff;border:0;width:100%">Daten auf diesem Gerät löschen</button></details>
+  <button class="ghost" id="lkWarnNo">Zurück</button></div>
 </div></div>
 <footer class="ftr" id="ftr"><span class="small">Kontrollprotokoll</span><div class="fb">
  <button id="bLock" title="App sperren" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Sperren</button>
@@ -658,9 +665,31 @@ const LKA={
 $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;LKA.last=Date.now();
  if(b.hasAttribute('data-fp')){LKA.fp();return}if(b.hasAttribute('data-del')){LKA.pin=LKA.pin.slice(0,-1);LKA.dots();return}
  if(LKA.pin.length>=4)return;LKA.pin+=b.dataset.d;LKA.dots();if(LKA.pin.length===4)setTimeout(()=>LKA.full(),120)});
-document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^[0-9]$/.test(e.key)&&LKA.pin.length<4&&!$('#lkPad button').disabled){LKA.pin+=e.key;LKA.dots();if(LKA.pin.length===4)setTimeout(()=>LKA.full(),120)}else if(e.key==='Backspace'){LKA.pin=LKA.pin.slice(0,-1);LKA.dots()}e.stopPropagation()},true);
+document.addEventListener('keydown',e=>{if($('#lock').hidden||e.target.closest&&e.target.closest('input,textarea'))return;if(/^[0-9]$/.test(e.key)&&LKA.pin.length<4&&!$('#lkPad button').disabled){LKA.pin+=e.key;LKA.dots();if(LKA.pin.length===4)setTimeout(()=>LKA.full(),120)}else if(e.key==='Backspace'){LKA.pin=LKA.pin.slice(0,-1);LKA.dots()}e.stopPropagation()},true);
 $('#lkCancel').onclick=()=>{LKA.hide();LKA.res&&LKA.res(null)};
-$('#lkForgot').onclick=()=>{$('#lkWarn').hidden=false};$('#lkWarnNo').onclick=()=>{$('#lkWarn').hidden=true};
+const LKMAIL=()=>LKA.c().mail||'work.ac@mail.de';
+const sha=async s=>LKA.b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+function lkForgotUI(){const r=LS.get('lockReset'),aktiv=r&&r.exp>Date.now();$('#lkWarn').hidden=false;$('#lkMsLogin').hidden=true;$('#lkCodeBox').hidden=!aktiv;
+ if(!MS.bereit()){$('#lkRmsg').innerHTML='Für den Bestätigungslink muss die App mit deinem Microsoft-Konto angemeldet sein. Darüber wird die E-Mail verschickt.';$('#lkMail').hidden=true;$('#lkMsLogin').hidden=false;return}
+ $('#lkMail').hidden=false;$('#lkMail').textContent=aktiv?'Link erneut senden':'Bestätigungslink senden';
+ $('#lkRmsg').innerHTML=aktiv?`E-Mail an <b>${esc(LKMAIL())}</b> ist unterwegs. Öffne den Link auf <b>diesem Gerät</b> oder gib den Code aus der E-Mail ein. Gültig 30 Minuten.`:`Ein Bestätigungslink wird an <b>${esc(LKMAIL())}</b> geschickt. Danach vergibst du eine neue PIN und richtest den Fingerabdruck neu ein.`}
+async function lkSend(test){const tok=LKA.b64(LKA.rnd(24)).replace(/[+/=]/g,''),code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),link=location.origin+location.pathname+'#pinreset='+tok,to=LKMAIL();
+ const html=test?`<p>Hallo,</p><p>dies ist eine Test-E-Mail der App <b>Kontrollprotokoll</b>. Die PIN-Wiederherstellung ist an diese Adresse gebunden.</p>`:`<p>Hallo,</p><p>für die App <b>Kontrollprotokoll</b> wurde das Zurücksetzen der PIN angefordert.</p><p><a href="${link}" style="display:inline-block;background:#3f6db3;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">PIN-Änderung bestätigen</a></p><p>Bitte auf dem Gerät öffnen, auf dem die Sperre angefordert wurde. Öffnet sich der Link in einem anderen Browser, gib in der App stattdessen diesen Code ein:</p><p style="font-size:26px;letter-spacing:6px;font-weight:bold">${code}</p><p>Link und Code sind 30 Minuten gültig und nur einmal nutzbar. Danach vergibst du in der App eine neue PIN und kannst den Fingerabdruck neu einrichten.</p><p>Wenn du das nicht angefordert hast, ignoriere diese E-Mail. Die PIN bleibt dann unverändert.</p>`;
+ await MS.api('POST','/me/sendMail',JSON.stringify({message:{subject:test?'Kontrollprotokoll – Test der PIN-Wiederherstellung':'Kontrollprotokoll – PIN zurücksetzen',body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false}),false);
+ if(!test)LS.set('lockReset',{th:await sha(tok),ch:await sha(code),exp:Date.now()+30*60e3,n:0})}
+$('#lkForgot').onclick=lkForgotUI;
+$('#lkMail').onclick=async()=>{const b=$('#lkMail');b.disabled=true;b.textContent='Sende …';
+ try{await lkSend(false);lkForgotUI();$('#lkCode').focus()}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){$('#lkRmsg').textContent='Die App darf noch keine E-Mails senden. Bitte einmal neu bei Microsoft anmelden und die Berechtigung bestätigen.';$('#lkMsLogin').hidden=false}else $('#lkRmsg').textContent='Senden fehlgeschlagen: '+e.message}
+ finally{b.disabled=false;if(b.textContent==='Sende …')b.textContent='Bestätigungslink senden'}};
+$('#lkMsLogin').onclick=async()=>{LKA.pauseOn();if(await MS.anmelden())lkForgotUI();LKA.pauseOff()};
+async function lkPruef(art,wert){const r=LS.get('lockReset');if(!r||r.exp<Date.now()){LS.del('lockReset');return 'abgelaufen'}
+ if(await sha(wert)===(art==='link'?r.th:r.ch)){LS.del('lockReset');return 'ok'}r.n=(r.n||0)+1;if(r.n>=5){LS.del('lockReset');return 'gesperrt'}LS.set('lockReset',r);return 'falsch'}
+$('#lkCodeOk').onclick=async()=>{const v=$('#lkCode').value.replace(/\D/g,'');if(v.length!==6){$('#lkRmsg').textContent='Bitte die 6 Ziffern aus der E-Mail eingeben';return}
+ const e=await lkPruef('code',v);if(e==='ok'){$('#lkCode').value='';lkNeu();return}
+ $('#lkRmsg').textContent=e==='falsch'?'Code stimmt nicht':e==='gesperrt'?'Zu viele falsche Codes – bitte neuen Link anfordern':'Code abgelaufen – bitte neuen Link anfordern';if(e!=='falsch')lkForgotUI()};
+async function lkNeu(){LKA.hide();const p=await LKA.ask('neu');if(!p){LKA.locked=false;LKA.lockNow();return}
+ const c=LKA.c(),hatte=!!c.cred;delete c.cred;LKA.s(c);await LKA.setPin(p);LKA.unlock();lockUI();
+ if((hatte||await LKA.fpOk())&&await ask('Fingerabdruck neu einrichten?','Die neue PIN ist gespeichert. Der bisherige Fingerabdruck wurde aus Sicherheitsgründen entfernt.','Einrichten'))await fpSetup();else toast('Neue PIN gespeichert')}$('#lkWarnNo').onclick=()=>{$('#lkWarn').hidden=true};
 $('#lkWipe').onclick=()=>{try{Object.keys(localStorage).forEach(k=>localStorage.removeItem(k))}catch(e){}try{indexedDB.deleteDatabase('kontrolle-fotos')}catch(e){}location.replace(location.pathname+'#start');setTimeout(()=>location.reload(),100)};
 /* Pausen für Kamera, Teilen, Drucken, Anmeldung */
 {const fc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file')LKA.pauseOn();return fc.apply(this,arguments)};
@@ -673,24 +702,31 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',()=>LKA.lockNow());
 ['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>document.addEventListener(t,()=>{LKA.last=Date.now()},{capture:true,passive:true}));
 setInterval(()=>{if(!LKA.locked&&LKA.pause<Date.now()&&document.visibilityState==='visible'&&Date.now()-LKA.last>180000)LKA.lockNow()},10000);
-{const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred)setTimeout(()=>LKA.fp(),400)}}}
+let lkLink=null;{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(m){lkLink=m[1];history.replaceState(null,'',location.pathname+location.search+'#start')}}
+{const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&!lkLink)setTimeout(()=>LKA.fp(),400)}}}
+window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#start');const e=await lkPruef('link',m[1]);if(e==='ok'){LKA.locked=true;lkNeu()}else toast('PIN-Link abgelaufen oder ungültig')});
+if(lkLink)setTimeout(async()=>{const e=await lkPruef('link',lkLink);if(e==='ok'){if(!LKA.locked){LKA.locked=true}lkNeu()}else if(LKA.locked)$('#lkMsg').textContent=e==='abgelaufen'?'Link abgelaufen oder bereits benutzt':'Link ungültig – bitte neu anfordern';else toast('PIN-Link abgelaufen oder ungültig')},300);
 /* Einstellungen */
 async function renderSperre(){const c=LKA.c(),on=!!(c.on&&c.hash),fa=await LKA.fpOk();
  $('#lsStat').textContent=on?'Ein – sperrt beim Start, beim Verlassen und nach 3 Minuten':'Aus';$('#lsOn').textContent=on?'Ausschalten':'Einschalten';$('#lsOn').className=on?'':'pri';
- $('#lsPinRow').hidden=!on;$('#lsFpRow').hidden=!on;
+ $('#lsPinRow').hidden=!on;$('#lsFpRow').hidden=!on;$('#lsMailRow').hidden=!on;$('#lsMail').value=LKMAIL();
  $('#lsFpStat').textContent=!fa?'Auf diesem Gerät bzw. Browser nicht verfügbar':c.cred?'Eingerichtet – ersetzt die PIN beim Entsperren':'Nicht eingerichtet';$('#lsFp').textContent=c.cred?'Entfernen':'Einrichten';$('#lsFp').disabled=!fa&&!c.cred}
 function lockUI(){const on=!!(LKA.c().on&&LKA.c().hash);$('#bLock').hidden=!on;const q=$('#qL');if(q)q.textContent=on?(LKA.c().cred?'PIN und Fingerabdruck':'PIN aktiv'):'aus'}
 $('#bLock').onclick=()=>LKA.lockNow();
+$('#lsMailSave').onclick=async()=>{const v=$('#lsMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Bitte eine gültige E-Mail-Adresse eingeben');return}if(v===LKMAIL()){toast('Unverändert');return}
+ if(!(await LKA.ask('alt'))){$('#lsMail').value=LKMAIL();return}const c=LKA.c();c.mail=v;LKA.s(c);toast('E-Mail-Adresse gespeichert')};
+$('#lsMailTest').onclick=async()=>{if(!MS.bereit()){toast('Bitte zuerst im Archiv bei Microsoft anmelden');return}const b=$('#lsMailTest');b.disabled=true;
+ try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e){if(e.status===403||/nicht angemeldet/.test(e.message)){if(await ask('Berechtigung fehlt','Damit die App E-Mails senden darf, einmal neu bei Microsoft anmelden und die Berechtigung „E-Mails senden“ bestätigen.','Anmelden')&&await MS.anmelden()){try{await lkSend(true);toast('Test-E-Mail an '+LKMAIL()+' gesendet')}catch(e2){toast('Senden fehlgeschlagen: '+e2.message)}}}else toast('Senden fehlgeschlagen: '+e.message)}finally{b.disabled=false}};
 $('#lsOn').onclick=async()=>{const c=LKA.c();
  if(c.on&&c.hash){if(!(await LKA.ask('alt')))return;LKA.s({});toast('App-Sperre ausgeschaltet')}
  else{const p=await LKA.ask('neu');if(!p)return;await LKA.setPin(p);LKA.last=Date.now();toast('App-Sperre eingeschaltet')}
  renderSperre();lockUI()};
 $('#lsPin').onclick=async()=>{if(!(await LKA.ask('alt')))return;const p=await LKA.ask('neu');if(!p)return;await LKA.setPin(p);toast('PIN geändert')};
 $('#lsFp').onclick=async()=>{const c=LKA.c();
- if(c.cred){delete c.cred;LKA.s(c);toast('Fingerabdruck entfernt');renderSperre();lockUI();return}
- LKA.pauseOn();try{const cr=await navigator.credentials.create({publicKey:{challenge:LKA.rnd(32),rp:{name:'Kontrollprotokoll',id:location.hostname},user:{id:LKA.rnd(16),name:'kontrollprotokoll',displayName:'Kontrollprotokoll'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+ if(c.cred){delete c.cred;LKA.s(c);toast('Fingerabdruck entfernt');renderSperre();lockUI();return}await fpSetup()};
+async function fpSetup(){const c=LKA.c();LKA.pauseOn();try{const cr=await navigator.credentials.create({publicKey:{challenge:LKA.rnd(32),rp:{name:'Kontrollprotokoll',id:location.hostname},user:{id:LKA.rnd(16),name:'kontrollprotokoll',displayName:'Kontrollprotokoll'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
   c.cred=LKA.b64(cr.rawId);LKA.s(c);toast('Fingerabdruck eingerichtet')}catch(e){toast(e&&e.name==='NotAllowedError'?'Abgebrochen':'Fingerabdruck konnte nicht eingerichtet werden')}finally{LKA.pauseOff()}
- renderSperre();lockUI()};
+ if(location.hash==='#sperre')renderSperre();lockUI()}
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
 const ask=(t,p,yes)=>new Promise(r=>{$('#mAskT').textContent=t;$('#mAskP').textContent=p;$('#mAskYes').textContent=yes||'OK';$('#mAsk').hidden=false;const done=v=>{$('#mAsk').hidden=true;r(v)};$('#mAskYes').onclick=()=>done(true);$('#mAskNo').onclick=()=>done(false)});
@@ -1052,7 +1088,7 @@ const OUT={
   await dlFile(outPdf.fn,outPdf.blob);location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt+'\n\n(PDF bitte anhängen: '+outPdf.fn+')')}`;return true}};
 
 /* ---------- Microsoft-Anmeldung (wie AC Office, OAuth 2.0 mit PKCE) ---------- */
-const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'https://graph.microsoft.com/v1.0',SCOPE:'openid profile offline_access User.Read Files.ReadWrite Calendars.ReadWrite',
+const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'https://graph.microsoft.com/v1.0',SCOPE:'openid profile offline_access User.Read Files.ReadWrite Calendars.ReadWrite Mail.Send',SCOPE_ALT:'openid profile offline_access User.Read Files.ReadWrite Calendars.ReadWrite',
  ID:'61a90ad3-7b9b-40b5-bf0c-51f9b131cf86',K_TOKEN:'kp-ms-token',K_PKCE:'kp-ms-pkce',K_CODE:'kp-ms-code',
  redirect:()=>location.origin+location.pathname,
  ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}},
@@ -1077,8 +1113,8 @@ const MS={AUTH:'https://login.microsoftonline.com/common/oauth2/v2.0/',GRAPH:'ht
  speichere(j){const a=MS.tok()||{};MS.ls(MS.K_TOKEN,{access:j.access_token,exp:Date.now()+(j.expires_in-120)*1000,refresh:j.refresh_token||a.refresh,konto:a.konto||''})},
  abmelden(){MS.ls(MS.K_TOKEN,null);setSync('Nur auf diesem Gerät gespeichert');renderOd();toast('Microsoft-Anmeldung auf diesem Gerät entfernt')},
  async token(fragen){const t=MS.tok();if(!t)return null;if(t.access&&t.exp>Date.now())return t.access;
-  if(t.refresh){const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'refresh_token',refresh_token:t.refresh,scope:MS.SCOPE})}).catch(()=>null);
-   const j=r?await r.json().catch(()=>({})):{};if(r&&r.ok&&j.access_token){MS.speichere(j);return j.access_token}}
+  if(t.refresh)for(const sc of [MS.SCOPE,MS.SCOPE_ALT]){const r=await fetch(MS.AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:MS.ID,grant_type:'refresh_token',refresh_token:t.refresh,scope:sc})}).catch(()=>null);
+   const j=r?await r.json().catch(()=>({})):{};if(r&&r.ok&&j.access_token){MS.speichere(j);return j.access_token}if(!r||r.status>=500)break}
   if(!fragen){odStatus('Anmeldung abgelaufen – bitte neu anmelden');return null}
   if(!(await ask('Microsoft-Anmeldung','Die Anmeldung für den OneDrive-Abgleich ist abgelaufen (spätestens nach 24 Stunden). Ein Tipp genügt, meist ohne Passwort.','Anmelden'))||!(await MS.anmelden()))return null;
   return(MS.tok()||{}).access||null},
