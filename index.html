@@ -55,7 +55,7 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-botto
 :root{--hh:76px}
 @media(max-width:560px){.top{padding-block:8px;gap:8px}.mark,.mark svg{width:34px;height:34px}h1{font-size:20px}.sync{font-size:12px}.tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:0 8px;font-size:15px}}
 </style>
-<div class="hdr" id="hdr"><div class="hstat" id="hstat"><button id="qBadge" hidden title="Ausstehende Uploads jetzt übertragen"></button><div id="lkTimer" hidden title="Zeit bis zur automatischen App-Sperre – jede Bedienung setzt sie zurück"><span id="lkTt">Sperre in 3:00</span><i><u id="lkTb"></u></i></div></div><header class="wrap top">
+<div class="hdr" id="hdr"><div class="hstat" id="hstat"><button id="qBadge" hidden title="Ausstehende Uploads jetzt übertragen"></button><div id="lkTimer" hidden title="Zeit bis zur automatischen App-Sperre (Anwesenheitsabfrage nach 3 Minuten) – jede Bedienung setzt sie zurück"><span id="lkTt">Sperre in 3:00</span><i><u id="lkTb"></u></i></div></div><header class="wrap top">
  <div class="brand"><div class="mark"><svg width="42" height="42" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f82cb"/><stop offset="1" stop-color="#2f5694"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><g> <rect x="138" y="104" width="236" height="300" rx="28" fill="#ffffff"/> <rect x="138" y="372" width="236" height="32" rx="16" fill="#e3eaf4" opacity=".9"/> <rect x="196" y="78" width="120" height="60" rx="18" fill="#cfdcee"/> <rect x="226" y="92" width="60" height="16" rx="8" fill="#3f6db3"/> <circle cx="190" cy="186" r="20" fill="#2e9d5b"/><path d="M180 186l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="176" width="112" height="20" rx="10" fill="#c9d5e6"/> <circle cx="190" cy="250" r="20" fill="#2e9d5b"/><path d="M180 250l7 7 13-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/> <rect x="226" y="240" width="92" height="20" rx="10" fill="#c9d5e6"/> <rect x="171" y="295" width="38" height="38" rx="10" fill="none" stroke="#b5c3d6" stroke-width="6"/> <rect x="226" y="304" width="76" height="20" rx="10" fill="#c9d5e6"/> <path d="M352 286c22 10 44 14 66 14v52c0 44-28 72-66 88-38-16-66-44-66-88v-52c22 0 44-4 66-14z" fill="#ffd36a" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/> <path d="M330 362l16 16 30-32" fill="none" stroke="#23313d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
   <div><h1>Kontrollprotokoll</h1><div class="sync" id="sync">Verbinde Speicher …</div></div></div>
  <button class="pri" id="bInstall" hidden>App installieren</button>
@@ -537,7 +537,7 @@ html.hs .top{padding-top:24px}
   <div class="lkrow" id="lsPinRow" hidden><div><b>PIN ändern</b><div class="small">4 Ziffern</div></div><button id="lsPin">Ändern</button></div>
   <div class="lkrow" id="lsMailRow" hidden style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>E-Mail für „PIN vergessen“</b><div class="small">Hierhin geht der Bestätigungslink. Der Versand erfolgt über Ihr Microsoft-Konto.</div><input id="lsMail" type="email" style="margin-top:8px" placeholder="work-ac@mail.de"></div><div style="display:flex;gap:8px"><button id="lsMailSave">Speichern</button><button class="ghost" id="lsMailTest">Test senden</button></div></div>
   <div class="lkrow" id="lsFpRow" hidden><div><b>Fingerabdruck</b><div class="small" id="lsFpStat">Nicht eingerichtet</div></div><button id="lsFp">Einrichten</button></div></div>
- <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Die App wird beim Start, beim Verlassen oder Schließen und nach 3 Minuten ohne Bedienung gesperrt. Über „Sperren“ in der unteren Leiste sperren Sie die App sofort. Die verbleibende Zeit zeigt der Balken oben rechts.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN; die PIN bleibt als Rückfallebene erhalten, falls der Sensor nicht auslöst. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Während der Fotoaufnahme, beim Teilen und beim Drucken wird nicht gesperrt.</p></div>
+ <div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">So funktioniert die Sperre</h3><p class="small" style="margin:0;line-height:1.55">Die App wird beim Start sowie beim Verlassen oder Schließen gesperrt. Nach 3 Minuten ohne Bedienung erscheint eine Anwesenheitsabfrage; wird sie nicht innerhalb von 30 Sekunden mit „Ja, ich bin noch da“ bestätigt, sperrt die App automatisch. Über „Sperren“ in der unteren Leiste sperren Sie die App sofort. Die verbleibende Zeit zeigt der Balken oben rechts.<br>Das Ziffernfeld wird bei jedem Entsperren neu gemischt. Der Fingerabdruck ersetzt die PIN; die PIN bleibt als Rückfallebene erhalten, falls der Sensor nicht auslöst. Nach 5 falschen Eingaben folgt eine Wartezeit.<br>Die Einstellungen gelten nur für dieses Gerät. Während der Fotoaufnahme, beim Teilen und beim Drucken wird nicht gesperrt.</p></div>
 </main>
 <style>
 .lkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.lkrow:first-child{border-top:0;padding-top:0}
@@ -553,6 +553,21 @@ html.hs .top{padding-top:24px}
 .lkpad button:disabled{opacity:.35}
 .lkw{display:grid;gap:10px;width:100%}
 html.locked body{overflow:hidden}
+</style>
+<div id="lkAsk" hidden role="alertdialog" aria-modal="true" aria-labelledby="lkAskT"><div class="box">
+ <div class="ring"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="lkAskC" cx="50" cy="50" r="44" fill="none" stroke="var(--bad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><b id="lkAskS">30</b></div>
+ <h2 id="lkAskT">Sind Sie noch da?</h2>
+ <p class="small">Seit 3 Minuten wurde die App nicht bedient. Ohne Bestätigung wird sie aus Sicherheitsgründen in <b id="lkAskS2">30</b> Sekunden gesperrt.</p>
+ <button class="pri" id="lkAskOk">Ja, ich bin noch da</button>
+</div></div>
+<style>
+#lkAsk{position:fixed;inset:0;z-index:250;background:rgba(10,14,20,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+#lkAsk[hidden]{display:none}
+#lkAsk .box{width:min(100%,380px);background:var(--card);border-radius:20px;padding:26px 22px;text-align:center;display:grid;gap:12px;justify-items:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#lkAsk h2{margin:0;font-size:22px}#lkAsk p{margin:0;line-height:1.5}
+#lkAsk .ring{position:relative;width:96px;height:96px}#lkAsk .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+#lkAsk #lkAskC{transition:stroke-dashoffset .9s linear}
+#lkAskOk{width:100%;min-height:52px;font-size:17px}
 </style>
 <div id="lock" hidden><div class="lk">
  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acc)"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
@@ -710,7 +725,7 @@ const LKA={
   if(rest>0){$('#lkMsg').textContent=`Zu viele Fehlversuche – noch ${rest} s warten`;clearTimeout(LKA.wt);LKA.wt=setTimeout(LKA.wait,1000)}else if(/warten/.test($('#lkMsg').textContent))$('#lkMsg').textContent='PIN eingeben'},
  show(mode,title,msg){LKA.mode=mode;LKA.pin='';LKA.dots();$('#lkT').textContent=title;$('#lkMsg').textContent=msg;$('#lkCancel').hidden=mode==='lock';$('#lkForgot').hidden=mode==='neu';$('#lkWarn').hidden=true;LKA.pad();$('#lock').hidden=false;document.documentElement.classList.add('locked')},
  hide(){$('#lock').hidden=true;document.documentElement.classList.remove('locked');LKA.mode=''},
- lockNow(){const c=LKA.c();if(!c.on||LKA.locked)return;LKA.locked=true;try{document.activeElement&&document.activeElement.blur()}catch(e){}LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&document.visibilityState==='visible')LKA.fp()},
+ lockNow(){const c=LKA.c();if(!c.on||LKA.locked)return;LKA.locked=true;try{$('#lkAsk').hidden=true}catch(e){}try{document.activeElement&&document.activeElement.blur()}catch(e){}LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&document.visibilityState==='visible')LKA.fp()},
  async fp(){if(await LKA.fpCheck()){LKA.unlock()}else if(LKA.locked)$('#lkMsg').textContent='Fingerabdruck nicht erkannt – PIN eingeben'},
  unlock(){LKA.locked=false;LS.del('lockFail');LKA.last=Date.now();try{sessionStorage.setItem('kp_unl',Date.now())}catch(e){}LKA.hide()},
  err(t){$('#lkMsg').textContent=t;const d=$('#lkDots');d.classList.remove('err');void d.offsetWidth;d.classList.add('err');LKA.pin='';setTimeout(LKA.dots,250)},
@@ -758,17 +773,27 @@ $('#lkWipe').onclick=()=>{try{Object.keys(localStorage).forEach(k=>localStorage.
  const pr=window.print.bind(window);window.print=()=>{LKA.pauseOn();return pr()};
  const op=window.open.bind(window);window.open=(...a)=>{LKA.pauseOn();return op(...a)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){LKA.hidAt=Date.now();if(LKA.pause<Date.now())LKA.lockNow()}
- else{if(LKA.pause&&Date.now()-LKA.hidAt>180000)LKA.lockNow();LKA.pauseOff();if(LKA.locked&&LKA.c().cred&&LKA.mode==='lock')LKA.fp()}});
+ else{if(LKA.pause&&Date.now()-LKA.hidAt>LK_ASK)LKA.lockNow();LKA.pauseOff();if(LKA.locked&&LKA.c().cred&&LKA.mode==='lock')LKA.fp()}});
 window.addEventListener('pagehide',()=>LKA.lockNow());
-['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>document.addEventListener(t,()=>{LKA.last=Date.now()},{capture:true,passive:true}));
-setInterval(()=>{if(!LKA.locked&&LKA.pause<Date.now()&&document.visibilityState==='visible'&&Date.now()-LKA.last>180000)LKA.lockNow()},10000);
+const LK_ASK=180000,LK_GRACE=30000;
+['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>document.addEventListener(t,()=>{if($('#lkAsk').hidden)LKA.last=Date.now()},{capture:true,passive:true}));
+function lkAskHide(){$('#lkAsk').hidden=true}
+$('#lkAskOk').onclick=()=>{LKA.last=Date.now();lkAskHide();toast('Sperrzeit zurückgesetzt')};
+function lkIdle(){const c=LKA.c();if(!(c.on&&c.hash)||LKA.locked){lkAskHide();return}
+ if(LKA.pause>Date.now()||document.visibilityState!=='visible'){lkAskHide();return}
+ const idle=Date.now()-LKA.last;
+ if(idle>=LK_ASK+LK_GRACE){lkAskHide();LKA.lockNow();return}
+ if(idle>=LK_ASK){const rest=Math.max(0,LK_ASK+LK_GRACE-idle),s=Math.ceil(rest/1000);if($('#lkAsk').hidden){$('#lkAsk').hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>$('#lkAskOk').focus(),50)}
+  $('#lkAskS').textContent=s;$('#lkAskS2').textContent=s;$('#lkAskC').style.strokeDashoffset=String(276.5*(1-rest/LK_GRACE))}
+ else lkAskHide()}
+setInterval(lkIdle,500);
 let lkLink=null;{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(m){lkLink=m[1];history.replaceState(null,'',location.pathname+location.search+'#start')}}
 {const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&!lkLink)setTimeout(()=>LKA.fp(),400)}}}
 window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#start');const e=await lkPruef('link',m[1]);if(e==='ok'){LKA.locked=true;lkNeu()}else toast('PIN-Link abgelaufen oder ungültig')});
 if(lkLink)setTimeout(async()=>{const e=await lkPruef('link',lkLink);if(e==='ok'){if(!LKA.locked){LKA.locked=true}lkNeu()}else if(LKA.locked)$('#lkMsg').textContent=e==='abgelaufen'?'Der Link ist abgelaufen oder wurde bereits verwendet.':'Der Link ist ungültig – bitte fordern Sie einen neuen an.';else toast('PIN-Link abgelaufen oder ungültig')},300);
 /* Einstellungen */
 async function renderSperre(){const c=LKA.c(),on=!!(c.on&&c.hash),fa=await LKA.fpOk();
- $('#lsStat').textContent=on?'Ein – sperrt beim Start, beim Verlassen und nach 3 Minuten':'Aus';$('#lsOn').textContent=on?'Ausschalten':'Einschalten';$('#lsOn').className=on?'':'pri';
+ $('#lsStat').textContent=on?'Ein – sperrt beim Start, beim Verlassen und nach 3:30 Minuten ohne Bedienung (mit Anwesenheitsabfrage)':'Aus';$('#lsOn').textContent=on?'Ausschalten':'Einschalten';$('#lsOn').className=on?'':'pri';
  $('#lsPinRow').hidden=!on;$('#lsFpRow').hidden=!on;$('#lsMailRow').hidden=!on;$('#lsMail').value=LKMAIL();
  $('#lsFpStat').textContent=!fa?'Auf diesem Gerät bzw. Browser nicht verfügbar':c.cred?'Eingerichtet – ersetzt die PIN beim Entsperren':'Nicht eingerichtet';$('#lsFp').textContent=c.cred?'Entfernen':'Einrichten';$('#lsFp').disabled=!fa&&!c.cred}
 function lockUI(){const on=!!(LKA.c().on&&LKA.c().hash);$('#bLock').hidden=!on;const q=$('#qL');if(q)q.textContent=on?(LKA.c().cred?'PIN und Fingerabdruck':'PIN aktiv'):'aus'}
@@ -1373,7 +1398,7 @@ async function buildEPdf(rec){if(!window.jspdf){toast('PDF-Modul nicht geladen')
  return{fn:eOrdner(rec)+'_Bericht.pdf',blob:d.output('blob'),rec}}
 
 
-if(/kptest/.test(location.search))window.__kp={buildPdf,allRecs,buildReport:()=>buildReport()};
+if(/kptest/.test(location.search))window.__kp={buildPdf,allRecs,buildReport:()=>buildReport(),LKA};
 /* ---------- Fristen auf der Startseite ---------- */
 async function allRecs(){if(mode==='db'){const s=await db.collection(base).get();return s.docs.map(d=>d.data()).filter(d=>d&&String(d.id||'').startsWith('k_'))}return LS.get('arch')||[]}
 async function putRec(rec){if(mode==='db'){await db.doc(base+'/'+rec.id).set(rec);return}const a=(LS.get('arch')||[]).filter(x=>x.id!==rec.id);a.push(rec);a.sort((x,y)=>(y.ts||0)-(x.ts||0));LS.set('arch',a);arch=a;if(MS.bereit()){if(!navigator.onLine){Q.add('rec',rec.id);return}try{await odPutRec(rec)}catch(e){Q.add('rec',rec.id)}}}
@@ -1453,7 +1478,7 @@ setInterval(()=>qRun(false),60000);setTimeout(()=>{qUI();qRun(false)},4000);
 function hsUI(){document.documentElement.classList.toggle('hs',!$('#qBadge').hidden||!$('#lkTimer').hidden)}
 function lkTick(){const c=LKA.c(),on=!!(c.on&&c.hash)&&!LKA.locked,t=$('#lkTimer');if(t.hidden===on){t.hidden=!on;hsUI()}if(!on)return;
  if(LKA.pause>Date.now()){$('#lkTt').textContent='Sperre pausiert';$('#lkTb').style.width='100%';t.classList.remove('low');return}
- const rest=Math.max(0,180000-(Date.now()-LKA.last)),s=Math.ceil(rest/1000);$('#lkTt').textContent=`Sperre in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('#lkTb').style.width=(rest/1800)+'%';t.classList.toggle('low',s<=30)}
+ const rest=Math.max(0,LK_ASK+LK_GRACE-(Date.now()-LKA.last)),s=Math.ceil(rest/1000);$('#lkTt').textContent=`Sperre in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('#lkTb').style.width=(rest/(LK_ASK+LK_GRACE)*100)+'%';t.classList.toggle('low',s<=30)}
 setInterval(lkTick,1000);['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(lkTick,0),{capture:true,passive:true}));lkTick();
 
 /* ---------- Standort und Zeitnachweis ---------- */
