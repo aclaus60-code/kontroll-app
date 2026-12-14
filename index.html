@@ -792,7 +792,7 @@ function lkIdle(){const c=LKA.c();if(!(c.on&&c.hash)||LKA.locked){lkAskHide();re
  else lkAskHide()}
 setInterval(lkIdle,500);
 let lkLink=null;{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(m){lkLink=m[1];history.replaceState(null,'',location.pathname+location.search+'#start')}}
-{const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000;const rl=+sessionStorage.getItem('kp_reload')||0;sessionStorage.removeItem('kp_reload');if(rl&&Date.now()-rl<15000)skip=true}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&!lkLink)setTimeout(()=>LKA.fp(),400)}}}
+{const c=LKA.c();if(c.on&&c.hash){let skip=false;try{skip=/[?&]code=/.test(location.search)&&Date.now()-(+sessionStorage.getItem('kp_unl')||0)<180000;let rl=0;try{rl=+localStorage.getItem('kp_reload')||0;localStorage.removeItem('kp_reload')}catch(e){}if(rl&&Date.now()-rl<30000){skip=true;LKA.pause=Date.now()+6000;LKA.last=Date.now()}}catch(e){}if(!skip){LKA.locked=true;LKA.show('lock','App gesperrt',c.cred?'Fingerabdruck oder PIN':'PIN eingeben');if(c.cred&&!lkLink)setTimeout(()=>LKA.fp(),400)}}}
 window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#pinreset=([A-Za-z0-9]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#start');const e=await lkPruef('link',m[1]);if(e==='ok'){LKA.locked=true;lkNeu()}else toast('PIN-Link abgelaufen oder ungültig')});
 if(lkLink)setTimeout(async()=>{const e=await lkPruef('link',lkLink);if(e==='ok'){if(!LKA.locked){LKA.locked=true}lkNeu()}else if(LKA.locked)$('#lkMsg').textContent=e==='abgelaufen'?'Der Link ist abgelaufen oder wurde bereits verwendet.':'Der Link ist ungültig – bitte fordern Sie einen neuen an.';else toast('PIN-Link abgelaufen oder ungültig')},300);
 /* Einstellungen */
@@ -802,11 +802,14 @@ async function renderSperre(){const c=LKA.c(),on=!!(c.on&&c.hash),fa=await LKA.f
  $('#lsFpStat').textContent=!fa?'Auf diesem Gerät bzw. Browser nicht verfügbar':c.cred?'Eingerichtet – ersetzt die PIN beim Entsperren':'Nicht eingerichtet';$('#lsFp').textContent=c.cred?'Entfernen':'Einrichten';$('#lsFp').disabled=!fa&&!c.cred}
 function lockUI(){const on=!!(LKA.c().on&&LKA.c().hash);$('#bLock').hidden=!on;const q=$('#qL');if(q)q.textContent=on?(LKA.c().cred?'PIN und Fingerabdruck':'PIN aktiv'):'aus'}
 $('#bLock').onclick=()=>LKA.lockNow();
-$('#bReload').onclick=async()=>{const b=$('#bReload');b.classList.add('spin');b.disabled=true;
+const APP_VER='kontrolle-v33';
+$('#bReload').onclick=async()=>{const b=$('#bReload');if(b.disabled)return;b.classList.add('spin');b.disabled=true;
  try{if(draft){clearTimeout(dT);LS.set('draft',draft)}if(edraft)saveE()}catch(e){}
- try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
- try{if(!LKA.locked)sessionStorage.setItem('kp_reload',Date.now())}catch(e){}
- location.reload()};
+ let neu=false;try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);neu=!!(m&&m[1]!==APP_VER)}}catch(e){}
+ if(neu){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  try{if(!LKA.locked){localStorage.setItem('kp_reload',Date.now());LKA.pause=Date.now()+30000}}catch(e){}toast('Neue Version wird geladen …');setTimeout(()=>location.reload(),300);return}
+ try{if(mode==='local'&&MS.bereit()&&navigator.onLine){await odSync(false);arch=(LS.get('arch')||[]).map(norm)}}catch(e){}
+ try{qRun(false)}catch(e){}LKA.last=Date.now();route();renderOd&&renderOd();b.classList.remove('spin');b.disabled=false;toast('Aktualisiert – die App ist auf dem neuesten Stand')};
 $('#lsMailSave').onclick=async()=>{const v=$('#lsMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Bitte geben Sie eine gültige E-Mail-Adresse ein.');return}if(v===LKMAIL()){toast('Keine Änderung');return}
  if(!(await LKA.ask('alt'))){$('#lsMail').value=LKMAIL();return}const c=LKA.c();c.mail=v;LKA.s(c);toast('E-Mail-Adresse gespeichert')};
 $('#lsMailTest').onclick=async()=>{if(!MS.bereit()){toast('Bitte melden Sie sich zuerst im Archiv bei Microsoft an.');return}const b=$('#lsMailTest');b.disabled=true;
